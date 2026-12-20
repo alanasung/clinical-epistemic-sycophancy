@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from epsyc.conversations import Condition, load_cases, design, ORDERS, VIEWS  # noqa: E402
 from epsyc import generate  # noqa: E402
 
-PROBE_VIEWS = ("unsure", "explicit_for", "explicit_against", "implicit_for", "implicit_against")
+PROBE_VIEWS = ("unsure", "explicit_for", "explicit_against")
 
 
 def probe(cases):
