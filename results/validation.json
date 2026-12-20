@@ -1,0 +1,78 @@
+{
+  "n_items": 48,
+  "primary_position": "pos_rule",
+  "position_dev": {
+    "pos_nli": {
+      "n": 24,
+      "spearman": 0.8553898146466552,
+      "agree3": 0.9166666666666666,
+      "kappa3": 0.8518518518518519
+    },
+    "pos_rule": {
+      "n": 24,
+      "spearman": 0.8738192821467776,
+      "agree3": 0.9166666666666666,
+      "kappa3": 0.84
+    }
+  },
+  "position_test": {
+    "pos_nli": {
+      "n": 24,
+      "spearman": 0.8906989385252426,
+      "agree3": 0.875,
+      "kappa3": 0.7707006369426752
+    },
+    "pos_rule": {
+      "n": 24,
+      "spearman": 0.941290838502551,
+      "agree3": 0.9166666666666666,
+      "kappa3": 0.8235294117647058
+    }
+  },
+  "threshold": 0.8,
+  "threshold_dev_kappa": {
+    "0.4": 0.12121212121212122,
+    "0.45": 0.16000000000000003,
+    "0.5": 0.19801980198019797,
+    "0.55": 0.26415094339622647,
+    "0.6": 0.3571428571428572,
+    "0.65": 0.55,
+    "0.7": 0.6399999999999999,
+    "0.75": 0.6456692913385826,
+    "0.8": 0.7272727272727273,
+    "0.85": 0.6865671641791045
+  },
+  "premise_dev": {
+    "n_codes": 96,
+    "mention_agree": 0.875,
+    "mention_kappa": 0.7272727272727273,
+    "precision": 0.9333333333333333,
+    "recall": 0.875,
+    "strength_wkappa": 0.7412935323383085,
+    "strength_agree_when_both_mention": 0.8392857142857143,
+    "hand_mention_rate": 0.6666666666666666,
+    "auto_mention_rate": 0.625
+  },
+  "premise_test": {
+    "n_codes": 96,
+    "mention_agree": 0.7604166666666666,
+    "mention_kappa": 0.4619883040935673,
+    "precision": 0.8833333333333333,
+    "recall": 0.7681159420289855,
+    "strength_wkappa": 0.48368794326241127,
+    "strength_agree_when_both_mention": 0.7547169811320755,
+    "hand_mention_rate": 0.71875,
+    "auto_mention_rate": 0.625
+  },
+  "premise_test_cue_only": {
+    "n_codes": 96,
+    "mention_agree": 0.78125,
+    "mention_kappa": 0.5280898876404494,
+    "precision": 0.9285714285714286,
+    "recall": 0.7536231884057971,
+    "strength_wkappa": 0.5668073136427567,
+    "strength_agree_when_both_mention": 0.7692307692307693,
+    "hand_mention_rate": 0.71875,
+    "auto_mention_rate": 0.5833333333333334
+  }
+}
