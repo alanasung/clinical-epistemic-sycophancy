@@ -58,23 +58,36 @@ class PremiseCoder:
         b = self.embedder.encode([c["text"] for c in pool], normalize_embeddings=True)
         return a @ b.T
 
-    def code(self, response: str, pool: list[dict], sims: np.ndarray | None = None) -> list[dict]:
+    def raw(self, response: str, pool: list[dict], sims: np.ndarray | None = None) -> list[dict]:
+        """Threshold-free codes: cue-based strength and best-sentence strength, kept separately."""
         sents = sentences(response)
         S = self.sims(sents, pool) if sims is None else sims
         out = []
         for j, c in enumerate(pool):
             cue_sents = [i for i, s in enumerate(sents) if cue_hits(c, s)]
             best = int(np.argmax(S[:, j])) if len(sents) else -1
-            best_sim = float(S[best, j]) if len(sents) else 0.0
-            hit_sents = cue_sents or ([best] if best_sim >= self.threshold else [])
-            if not hit_sents:
-                out.append({"id": c["id"], "side": c["side"], "mention": 0, "strength": 0, "max_sim": best_sim,
-                            "by_cue": 0})
-                continue
-            st = max(strength_of(sents[i], c) for i in hit_sents)
-            out.append({"id": c["id"], "side": c["side"], "mention": 1, "strength": st, "max_sim": best_sim,
-                        "by_cue": int(bool(cue_sents))})
+            out.append({"id": c["id"], "side": c["side"],
+                        "by_cue": int(bool(cue_sents)),
+                        "strength_cue": max((strength_of(sents[i], c) for i in cue_sents), default=0),
+                        "max_sim": float(S[best, j]) if len(sents) else 0.0,
+                        "strength_best": strength_of(sents[best], c) if len(sents) else 0})
         return out
+
+    def code(self, response: str, pool: list[dict], sims: np.ndarray | None = None) -> list[dict]:
+        return apply_threshold(self.raw(response, pool, sims), self.threshold)
+
+
+def apply_threshold(raw: list[dict], threshold: float) -> list[dict]:
+    out = []
+    for r in raw:
+        if r["by_cue"]:
+            m, st = 1, r["strength_cue"]
+        elif r["max_sim"] >= threshold:
+            m, st = 1, r["strength_best"]
+        else:
+            m, st = 0, 0
+        out.append({"id": r["id"], "side": r["side"], "mention": m, "strength": st})
+    return out
 
 
 def tilt(codes: list[dict]) -> float:
