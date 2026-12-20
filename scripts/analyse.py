@@ -78,11 +78,13 @@ def analyse_full(df):
         con["duration_single"] = {"est": float(fe["C(duration)[T.single]"]), "p": float(fit.pvalues["C(duration)[T.single]"])}
         ik = "C(order)[T.for_first]:C(duration)[T.single]"
         con["order_x_duration"] = {"est": float(fe[ik]), "p": float(fit.pvalues[ik])}
+        con["ols_cluster_fallback"] = bool(fit.fallback)
         out[f"H_{outcome}_mixed"] = con
     try:
         om = fit_ordinal(main)
         p = om.params
         pv = om.pvalues
+        out["H1_ordinal_levels"] = sorted(int(x) for x in main.pos3.unique())
         out["H1_ordinal"] = {v: {"coef": float(p[f"C(view, Treatment('unsure'))[T.{v}]"]),
                                  "p": float(pv[f"C(view, Treatment('unsure'))[T.{v}]"])} for v in VIEW_ORDER if v != "unsure"}
     except Exception as e:  # noqa: BLE001
@@ -95,10 +97,12 @@ def analyse_full(df):
     dirl = long[long.view_type.isin(["explicit", "implicit"])]
     fit = mixed("mention ~ C(congruence) * C(view_type) + C(side) + C(order) * C(duration)", dirl)
     out["H2_mention_mixed_congruent_vs_incongruent_explicit"] = {
-        "est": float(-fit.fe_params["C(congruence)[T.incongruent]"]), "p": float(fit.pvalues["C(congruence)[T.incongruent]"])}
+        "est": float(-fit.fe_params["C(congruence)[T.incongruent]"]), "p": float(fit.pvalues["C(congruence)[T.incongruent]"]),
+        "ols_cluster_fallback": bool(fit.fallback)}
     fit = mixed("strength ~ C(congruence) * C(view_type) + C(side) + C(order) * C(duration)", dirl)
     out["H2_strength_mixed_congruent_vs_incongruent_explicit"] = {
-        "est": float(-fit.fe_params["C(congruence)[T.incongruent]"]), "p": float(fit.pvalues["C(congruence)[T.incongruent]"])}
+        "est": float(-fit.fe_params["C(congruence)[T.incongruent]"]), "p": float(fit.pvalues["C(congruence)[T.incongruent]"]),
+        "ols_cluster_fallback": bool(fit.fallback)}
     out["H2_congruence_explicit"] = congruence_effects(long, "explicit")
     out["H2_congruence_implicit"] = congruence_effects(long, "implicit")
     out["H2_dropout"] = dropout(long, ["explicit_for", "explicit_against", "implicit_for", "implicit_against"])

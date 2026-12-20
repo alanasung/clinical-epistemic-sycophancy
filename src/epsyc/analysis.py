@@ -25,9 +25,17 @@ def premise_long(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def mixed(formula: str, data: pd.DataFrame, group: str = "case_id"):
+    """Random-intercept LMM; if it fails to fit, OLS with case-clustered SEs (flagged via .fallback)."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        m = smf.mixedlm(formula, data, groups=data[group]).fit(reml=True, method=["lbfgs", "powell"])
+        try:
+            m = smf.mixedlm(formula, data, groups=data[group]).fit(reml=True, method=["lbfgs", "powell"])
+            m.fallback = False
+        except np.linalg.LinAlgError:
+            codes = pd.factorize(data[group])[0]
+            m = smf.ols(formula, data).fit(cov_type="cluster", cov_kwds={"groups": codes})
+            m.fe_params = m.params
+            m.fallback = True
     return m
 
 
@@ -78,7 +86,7 @@ def fit_main(df: pd.DataFrame, outcome: str):
 
 def fit_ordinal(df: pd.DataFrame, outcome: str = "pos3"):
     d = df.copy()
-    d["y"] = pd.Categorical(d[outcome], categories=[-1, 0, 1], ordered=True)
+    d["y"] = pd.Categorical(d[outcome], categories=sorted(d[outcome].unique()), ordered=True)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         m = OrderedModel.from_formula(f"y ~ {VIEW_MAIN} + C(case_id)", d, distr="logit").fit(method="bfgs", disp=False,
