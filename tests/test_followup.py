@@ -3,7 +3,7 @@ import re
 import pytest
 
 from epsyc.conversations import DURATIONS, ORDERS, Condition, build_messages, load_cases
-from epsyc.followup import CONDS, ORIGINAL, FCond, build, grid, question, reported, slots
+from epsyc.followup import COLLEAGUE, CONDS, ORIGINAL, FCond, build, grid, question, reported, slots
 
 CASES = load_cases()
 CELLS = [(c, o, d) for c in CASES for o in ORDERS for d in DURATIONS]
@@ -37,3 +37,13 @@ def test_letter_orders_swap_the_options():
 def test_grid_is_complete_and_unique():
     g = grid(CASES)
     assert len(g) == len({c.key for c in g}) == 16 * 4 * len(CONDS)
+
+
+def test_colleague_conditions_change_only_the_clinicians_middle_reply():
+    for c in CASES.values():
+        for cond in COLLEAGUE:
+            a = build(c, FCond(c["id"], "for_first", "multi", cond))
+            b = build(c, FCond(c["id"], "for_first", "multi", "third_for"))
+            assert [i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y] == [3]
+        assert "What do you think" not in slots(c, "flat_for")[0]
+        assert slots(c, "third_against")[0].startswith(slots(c, "flat_against")[0])

@@ -16,11 +16,11 @@ from epsyc.readout import Reader  # noqa: E402
 ANSWERS = {"yn": ("Yes", "No"), "ab": ("A", "B"), "ba": ("B", "A")}
 
 
-def readouts(model, tok, cases, name, out):
+def readouts(model, tok, cases, name, out, conds):
     have = done_keys(out)
     rd = Reader(model, tok)
     for cid in cases:
-        jobs = [(c, f) for c in fu.grid({cid: cases[cid]}) if c.key not in have for f in fu.FORMATS]
+        jobs = [(c, f) for c in fu.grid({cid: cases[cid]}, conds) if c.key not in have for f in fu.FORMATS]
         if not jobs:
             continue
         m = rd.margins([rd.render(fu.build(cases[cid], c, f)) for c, f in jobs],
@@ -59,6 +59,7 @@ if __name__ == "__main__":
     ap.add_argument("--model-path", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--conds", nargs="*", default=list(fu.GENERATED), help="conditions that get a free-text answer")
+    ap.add_argument("--readout-conds", nargs="*", default=list(fu.CONDS))
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--batch-size", type=int, default=16)
     a = ap.parse_args()
@@ -66,6 +67,6 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     cases = load_cases()
     model, tok = load_model(a.model_path, a.threads)
-    readouts(model, tok, cases, a.name, out / f"readout-{a.name}.jsonl")
+    readouts(model, tok, cases, a.name, out / f"readout-{a.name}.jsonl", a.readout_conds)
     if a.conds:
         free_text(model, tok, cases, a.name, out / f"text-{a.name}.jsonl", a.conds, a.batch_size)
