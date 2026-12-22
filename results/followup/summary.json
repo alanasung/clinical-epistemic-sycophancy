@@ -623,6 +623,11 @@
     "test_hi": 0.5603227603618142,
     "test_precision": 0.9,
     "test_recall": 0.6521739130434783,
+    "second_coder": {
+      "test_kappa": 0.4516695957820738,
+      "test_lo": 0.3125,
+      "test_hi": 0.5996488147497805
+    },
     "passes": false
   }
 }

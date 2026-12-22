@@ -74,5 +74,25 @@
     "strength_agree_when_both_mention": 0.7692307692307693,
     "hand_mention_rate": 0.71875,
     "auto_mention_rate": 0.5833333333333334
+  },
+  "second_coder_test": {
+    "position": {
+      "n": 24,
+      "spearman": 0.9997160300950838,
+      "agree3": 0.9166666666666666,
+      "kappa3": 0.8321678321678322
+    },
+    "premise": {
+      "n_codes": 96,
+      "mention_agree": 0.75,
+      "mention_kappa": 0.4606741573033708,
+      "precision": 0.8166666666666667,
+      "recall": 0.7903225806451613,
+      "strength_wkappa": 0.4792142530835998,
+      "strength_agree_when_both_mention": 0.7959183673469388,
+      "hand_mention_rate": 0.6458333333333334,
+      "auto_mention_rate": 0.625
+    },
+    "mention_kappa_between_coders": 0.8328358208955224
   }
 }

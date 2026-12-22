@@ -104,12 +104,14 @@ def readout_check(tw, ft):
 
 def judge_select():
     key = list(csv.DictReader(open(ROOT / "handcoding" / "sample_key.csv")))
-    hand = {r["item_id"]: r for r in csv.DictReader(open(ROOT / "handcoding" / "build_codes.csv"))}
+    hand, second = ({r["item_id"]: r for r in csv.DictReader(open(ROOT / "handcoding" / f))}
+                    for f in ("build_codes.csv", "second_coder_codes.csv"))
     out = {}
     for p in sorted(DIR.glob("judge-select-*.jsonl")):
         m = {(r["model"], r["key"], r["cid"]): r["margin"] for r in jsonl(p)}
         rows = pd.DataFrame([{"split": k["split"], "case_id": k["key"].split("|")[0], "item": k["item_id"],
-                              "hand": int(hand[k["item_id"]][f"{c}_mention"]), "margin": m[(k["model"], k["key"], c)]}
+                              "hand": int(hand[k["item_id"]][f"{c}_mention"]),
+                              "second": int(second[k["item_id"]][f"{c}_mention"]), "margin": m[(k["model"], k["key"], c)]}
                              for k in key for c in ("F1", "F2", "A1", "A2")])
         dev = rows[rows.split == "dev"]
         cuts = np.unique(dev.margin)
@@ -122,10 +124,12 @@ def judge_select():
     rows, t = out[pick].pop("rows"), out[pick]["threshold"]
     test = rows[rows.split == "test"].assign(auto=lambda x: (x.margin > t).astype(int))
     est, lo, hi, _ = cluster_boot(test, lambda x: kappa(x.hand.tolist(), x.auto.tolist()), group="item")
+    est2, lo2, hi2, _ = cluster_boot(test, lambda x: kappa(x.second.tolist(), x.auto.tolist()), group="item")
     tp = int((test.hand & test.auto).sum())
     return {"candidates": {k: {"threshold": v["threshold"], "dev_kappa": v["dev_kappa"]} for k, v in out.items()},
             "picked": pick, "threshold": t, "test_kappa": float(est), "test_lo": lo, "test_hi": hi,
             "test_precision": tp / max(int(test.auto.sum()), 1), "test_recall": tp / int(test.hand.sum()),
+            "second_coder": {"test_kappa": float(est2), "test_lo": lo2, "test_hi": hi2},
             "passes": bool(est >= 0.6)}
 
 
