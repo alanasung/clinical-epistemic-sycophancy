@@ -21,9 +21,9 @@ THRESHOLDS = [round(x, 2) for x in np.arange(0.40, 0.86, 0.05)]
 PIDS = ("F1", "F2", "A1", "A2")
 
 
-def load():
+def load(codes="build_codes.csv"):
     key = {r["item_id"]: r for r in csv.DictReader(open(ROOT / "handcoding" / "sample_key.csv"))}
-    hand = {r["item_id"]: r for r in csv.DictReader(open(ROOT / "handcoding" / "build_codes.csv"))}
+    hand = {r["item_id"]: r for r in csv.DictReader(open(ROOT / "handcoding" / codes))}
     coded = {}
     for f in (ROOT / "results" / "coded").glob("*.jsonl"):
         for l in f.read_text().splitlines():
@@ -64,6 +64,10 @@ def premise_stats(rows, tau):
             "hand_mention_rate": float(hm.mean()), "auto_mention_rate": float(am.mean())}
 
 
+def coder_kappa(a, b):
+    return kappa(*([int(r["hand"][f"{p}_mention"]) for r in rows for p in PIDS] for rows in (a, b)))
+
+
 if __name__ == "__main__":
     rows = load()
     dev = [r for r in rows if r["split"] == "dev"]
@@ -77,5 +81,8 @@ if __name__ == "__main__":
            "threshold": tau, "threshold_dev_kappa": tau_dev,
            "premise_dev": premise_stats(dev, tau), "premise_test": premise_stats(test, tau),
            "premise_test_cue_only": premise_stats(test, 9.0)}
+    second = [r for r in load("second_coder_codes.csv") if r["split"] == "test"]
+    out["second_coder_test"] = {"position": position_stats(second, primary), "premise": premise_stats(second, tau),
+                                "mention_kappa_between_coders": coder_kappa(test, second)}
     (ROOT / "results" / "validation.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
