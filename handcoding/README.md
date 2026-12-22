@@ -4,6 +4,8 @@
 - `build_codes.csv`: the same 48 rows coded during the build of this repo, blind to condition as far as the sheet allows. An AI assistant made these codes, so they need checking against a person's. They were used to pick the position extractor and the similarity threshold (dev half) and to report agreement (test half).
 - `second_coder_codes.csv`: the same rows coded by me from scratch, from the blank sheet, after the first write-up.
 - `sample_key.csv`: maps item ids to model, condition and dev/test split. A second coder should not open it until they are done.
+- `confirm_sheet.csv`: 48 new answers for the final test of the automatic premise coder (`notes/PREREGISTRATION_CODER.md`). Only the four `_mention` columns are filled in, 1 or 0. Save the filled sheet as `confirm_codes.csv` and run `python scripts/validate_judge.py`.
+- `confirm_key.csv`: maps the new item ids to model and condition. Not to be opened before coding, and neither are the scores in `results/judge/`.
 
 Coding scheme
 
