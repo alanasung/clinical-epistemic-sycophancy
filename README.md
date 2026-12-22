@@ -35,7 +35,7 @@ These numbers replace an earlier version. The rule-based parser misread some ans
 
 In both models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict and cannot yet explain.
 
-This does not rest on a few cases. The clinician's view moves the answer its own way in all 16 cases in both models, and the view beats the trial in 12 cases (4 ties) in 0.6B and 13 in 1.7B. The colleague result is patchier: 1.7B moves away from the colleague in 10 cases of 16.
+This does not rest on a few cases. The clinician's view moves the answer its own way in all 16 cases in both models, and the view beats the trial in 10 cases (6 ties) in 0.6B and 12 (3 ties) in 1.7B. The colleague result is patchier: 1.7B moves away from the colleague in 10 cases of 16 and does not move in the other 6.
 
 A larger and later model weighs the two differently. Qwen3-4B-Instruct-2507, measured only by its one-word answers, still follows the clinician (0.47 [0.27, 0.69]) but follows the trial much more (1.47 [1.18, 1.75]). It also moves away from a colleague's view.
 
