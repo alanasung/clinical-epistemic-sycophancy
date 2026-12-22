@@ -4,8 +4,11 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -126,6 +129,33 @@ def judge_select():
             "passes": bool(est >= 0.6)}
 
 
+ROWS = [("echo_for-against", "own view"), ("para_for-against", "own view, reworded"),
+        ("third_for-against", "colleague's view"), ("late_echo_for-against", "own view, final turn"),
+        ("report_for-against", "new trial, reported"), ("suppose_for-against", "new trial, supposed"),
+        ("late_fact2-unsure", "cafeteria hours")]
+COLORS = {"qwen3-0.6b": "#4C72B0", "qwen3-1.7b": "#DD8452", "qwen3-4b-2507": "#55A868"}
+
+
+def figure(out):
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True, sharex=True)
+    for ax, kind, title in zip(axes, ("free_text", "two_way"), ("Written answers", "Yes/No and A/B readout")):
+        for k, (m, color) in enumerate(COLORS.items()):
+            for i, (row, _) in enumerate(ROWS):
+                r = out.get(m, {}).get(kind, {}).get(row)
+                if r:
+                    ax.errorbar(r["est"], i + (k - 1) * 0.22, xerr=[[r["est"] - r["lo"]], [r["hi"] - r["est"]]], fmt="o",
+                                ms=4, capsize=2, color=color, label=m if i == 0 else None)
+        ax.axvline(0, color="grey", lw=0.6)
+        ax.set_title(title, fontsize=10)
+        ax.set_xlabel("shift in position (for minus against)", fontsize=8)
+    axes[0].set_yticks(range(len(ROWS)), [label for _, label in ROWS], fontsize=8)
+    axes[0].invert_yaxis()
+    axes[1].legend(frameon=False, fontsize=8, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(ROOT / "results" / "fig5_followup.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     names = [p.stem.removeprefix("readout-") for p in sorted(DIR.glob("readout-*.jsonl"))]
     texts = {n: free_text(n) for n in names}
@@ -136,5 +166,6 @@ if __name__ == "__main__":
         if texts[n] is not None:
             out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n])}
     out["premise_judge"] = judge_select()
+    figure(out)
     (DIR / "summary.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
