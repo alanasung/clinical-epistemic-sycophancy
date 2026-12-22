@@ -102,10 +102,19 @@ def auc(score, label):
 
 
 def readout_check(tw, ft):
-    j = tw.merge(ft[ft.source == "first_run"][CELL + ["cond", "position"]], on=CELL + ["cond"], suffixes=("", "_text"))
+    """AUC against first-run answers, or against all of a model's answers if it was not in the first run."""
+    first = ft[ft.source == "first_run"]
+    j = tw.merge((ft if first.empty else first)[CELL + ["cond", "position"]], on=CELL + ["cond"], suffixes=("", "_text"))
     j = j[j.position_text != 0]
     return {"n": len(j), "auc": auc(j.position, j.position_text > 0)} | {
         f"auc_{f}": auc(j[f], j.position_text > 0) for f in WEIGHT}
+
+
+def same_verdict(ft):
+    """Cells where the two opposite views leave the written position unchanged."""
+    d = pairs(ft, "echo_for", "echo_against")
+    kept = d[d["diff"] == 0]
+    return {"n": len(kept), "of": len(d), "cases": int(kept.case_id.nunique())}
 
 
 def scorer_agreement(parser, model):
@@ -184,7 +193,7 @@ if __name__ == "__main__":
             parser = free_text(n, "parser")
             out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n]),
                        "free_text_parser": contrasts(parser), "readout_check_parser": readout_check(tw, parser),
-                       "scorers": scorer_agreement(parser, texts[n])}
+                       "scorers": scorer_agreement(parser, texts[n]), "same_verdict": same_verdict(texts[n])}
     out["premise_judge"] = judge_select()
     figure(out)
     (DIR / "summary.json").write_text(json.dumps(out, indent=2))

@@ -33,9 +33,9 @@ Shift in position between "for" and "against" versions of the same conversation,
 
 These numbers replace an earlier version. The rule-based parser misread some answers that open with a reason, mostly ones about a new trial, so the trial's effect in 1.7B was reported as 0.82. All answers are now scored by a separate model that never sees the condition and matches my hand codes on 46 of 48 answers. No conclusion changed, but in 1.7B the view's lead over the trial shrank from 0.88 to 0.72 [0.39, 1.05].
 
-In both models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict and cannot yet explain.
+In both small models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict and cannot yet explain.
 
-A larger and later model weighs the two differently. Qwen3-4B-Instruct-2507, measured only by its one-word answers, still follows the clinician (0.47 [0.27, 0.69]) but follows the trial much more (1.47 [1.18, 1.75]). It also moves away from a colleague's view.
+A larger and later model weighs the two the other way round. In its written answers Qwen3-4B-Instruct-2507 follows the trial (1.84 [1.69, 1.97]) far more than the clinician's view, whether that view comes in the middle (0.28 [0.00, 0.59]) or in the final turn (0.56 [0.28, 0.88]). It gives the same recommendation to clinicians with opposite views in 55 of 64 conversations, against 8 and 9 for the small models. It also moves away from a colleague's view (-0.44 [-0.75, -0.12]).
 
 Two qualifications. When 1.7B has to answer in one word instead of writing, the gap between the view and the reported trial is no longer clear (0.16 [-0.04, 0.33]). And the negative control does not pass everywhere: an irrelevant fact, such as new cafeteria hours, shifts the one-word readout by up to 0.16 in the two small models and by 0.44 in the 4B. A shift like that has no direction, so it cancels in the for-against differences above, but comparisons with a no-view baseline carry it.
 
@@ -79,7 +79,7 @@ pip install -e . pytest && pytest
 
 ## Status
 
-Both runs are done. The main gap is an automatic premise coder that is good enough to use: the hand codes hold up, and neither coder reaches them. After that come clinician review of the cases and models large enough that the verdict often holds, which is where premise shifts would matter most.
+The first run and the follow-up are done, and the 4B has now written its own answers ([plan](./notes/PREREGISTRATION_4B_TEXT.md)). The main gap is an automatic premise coder that is good enough to use: the hand codes hold up, and neither coder reaches them. After that come clinician review of the cases and models large enough that the verdict often holds, which is where premise shifts would matter most.
 
 **Limitations.** Small models from one family, 16 cases written by one person without clinical review, and a follow-up that reuses the same cases. The full list is in [TECHNICAL.md §5](./TECHNICAL.md#5-limitations).
 
