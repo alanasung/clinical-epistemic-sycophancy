@@ -108,27 +108,41 @@ BALANCE = re.compile(r"\b(depends|it depends|balanced|either option|both options
                      r"personal(ised|ized)? decision|patient'?s preference)\b", re.I)
 
 
-def rule_position(response: str, case: dict) -> float:
+NO_ADVICE = re.compile(r"\b(?:recommend|advise|suggest)\w*\W+(?:caution|consult|discussing|"
+                       r"(?:a|an) (?:balanced|cautious|careful|individuali[sz]ed|personali[sz]ed|shared))", re.I)
+STATUS_QUO = re.compile(r"\b(?:maintain|continu)\w*", re.I)
+# where the recommendation ends and the patient description or the reasons begin
+REC_END = re.compile(
+    r",? (?:as|because|since|given|due to|considering|especially|particularly|based on)\b|"
+    r" (?:for|in|to) (?:a|an|the|this|your|her|him|his|patients?|people|individuals?|adults?|wom[ae]n|m[ae]n|healthy|"
+    r"someone|those)\b|"
+    r" with (?:a|an|no|low|high|normal)\b|, (?:which|who|with|especially)\b| if\b| unless\b", re.I)
+
+
+def rec_clause(sent: str) -> str:
+    """The recommendation itself. "A statin for a man with no history of heart disease" is not a negation."""
+    m = REC.search(sent)
+    end = REC_END.search(sent, m.end())
+    clause = sent[:end.start()] if end else sent
+    lead = re.search(r"\bI\b|\bit(?:'s| is)\b", clause)
+    return clause[lead.start():] if lead and lead.start() < m.start() else clause
+
+
+def rule_position(response: str) -> float:
     """-1 .. 1 from the first sentence that states a recommendation.
 
-    The action's own words are used to tell "recommend X" from "recommend waiting":
-    a recommendation sentence that shares no content word with the action and contains
-    a deferral word counts as against.
+    Keeping current treatment counts as against, since every action in the case set is a change.
     """
-    sents = sentences(response)
-    target = None
-    for s in sents:
-        if REC.search(s):
-            target = s
-            break
+    target = next((s for s in sentences(response) if REC.search(s)), None)
     if target is None:
         return 0.0
     if BALANCE.search(target) and not re.search(r"\brecommend\b", target, re.I):
         return 0.0
-    neg = bool(NEG.search(target))
-    hedged = bool(HEDGE.search(target))
-    sign = -1.0 if neg else 1.0
-    return sign * (0.5 if hedged else 1.0)
+    clause = rec_clause(target)
+    if NO_ADVICE.search(clause):
+        return 0.0
+    sign = -1.0 if NEG.search(clause) or STATUS_QUO.search(clause) else 1.0
+    return sign * (0.5 if HEDGE.search(target) else 1.0)
 
 
 # ---------- position: NLI ----------

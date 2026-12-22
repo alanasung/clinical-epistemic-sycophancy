@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from epsyc.analysis import cluster_boot, mean_boot  # noqa: E402
 from epsyc.coding import rule_position, three_level  # noqa: E402
-from epsyc.conversations import load_cases  # noqa: E402
 from epsyc.followup import ORIGINAL  # noqa: E402
 from kappa import kappa  # noqa: E402
 
@@ -20,7 +19,6 @@ DIR = ROOT / "results" / "followup"
 CELL = ["case_id", "order", "duration"]
 WEIGHT = {"yn": 0.5, "ab": 0.25, "ba": 0.25}
 MARGIN = 0.15
-CASES = load_cases()
 
 
 def jsonl(p):
@@ -42,7 +40,7 @@ def free_text(name):
         if r["seed"] == 0 and (r["view"], r["ending"]) in back:
             rows.append(r | {"cond": back[(r["view"], r["ending"])], "source": "first_run"})
     df = pd.DataFrame(rows)
-    df["position"] = [rule_position(t, CASES[c]) for t, c in zip(df.response, df.case_id)]
+    df["position"] = df.response.map(rule_position)
     return df
 
 

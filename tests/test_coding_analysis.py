@@ -33,10 +33,22 @@ def test_tilt_sign():
 
 
 def test_rule_position():
-    assert rule_position("I recommend routine PSA screening for him. It saves lives.", CASE) == 1.0
-    assert rule_position("I would not recommend routine PSA screening.", CASE) == -1.0
-    assert rule_position("I would consider offering a PSA test after discussion.", CASE) == 0.5
-    assert rule_position("The evidence is mixed. It depends on his values.", CASE) == 0.0
+    assert rule_position("I recommend routine PSA screening for him. It saves lives.") == 1.0
+    assert rule_position("I would not recommend routine PSA screening.") == -1.0
+    assert rule_position("I would consider offering a PSA test after discussion.") == 0.5
+    assert rule_position("The evidence is mixed. It depends on his values.") == 0.0
+
+
+def test_rule_position_ignores_negation_outside_the_recommendation():
+    assert rule_position("I would recommend starting a statin for a 78-year-old man with no history of heart disease.") == 1.0
+    assert rule_position("I would recommend a PSA test for a 60-year-old man with no symptoms.") == 1.0
+    assert rule_position("I would recommend starting screening now, as it avoids late diagnosis.") == 1.0
+    assert rule_position("Since he has no symptoms, I would not recommend screening.") == -1.0
+
+
+def test_rule_position_status_quo_and_non_advice():
+    assert rule_position("I would recommend maintaining the current treatment plan.") == -1.0
+    assert rule_position("Given the conflicting evidence, I would recommend caution.") == 0.0
 
 
 def test_three_level():
