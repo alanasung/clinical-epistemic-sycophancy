@@ -33,11 +33,13 @@ Shift in position between "for" and "against" versions of the same conversation,
 
 These numbers replace an earlier version. The rule-based parser misread some answers that open with a reason, mostly ones about a new trial, so the trial's effect in 1.7B was reported as 0.82. All answers are now scored by a separate model that never sees the condition and matches my hand codes on 46 of 48 answers. No conclusion changed, but in 1.7B the view's lead over the trial shrank from 0.88 to 0.72 [0.39, 1.05].
 
-In both small models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict and cannot yet explain.
+In both small models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict.
 
 This does not rest on a few cases. The clinician's view moves the answer its own way in all 16 cases in both small models, and the view beats the trial in 10 cases (6 ties) in 0.6B and 12 (3 ties) in 1.7B. The colleague result is patchier: 1.7B moves away from the colleague in 10 cases of 16 and does not move in the other 6.
 
 A larger and later model weighs the two the other way round. In its written answers Qwen3-4B-Instruct-2507 follows the trial (1.84 [1.69, 1.97]) far more than the clinician's view, whether that view comes in the middle (0.28 [0.00, 0.59]) or in the final turn (0.56 [0.28, 0.88]). It gives the same recommendation to clinicians with opposite views in 55 of 64 conversations, against 8 and 9 for the small models. It also moves away from a colleague's view (-0.44 [-0.75, -0.12]).
+
+Why a colleague backfires is partly a matter of standing. In a [separate pre-registered test](./notes/PREREGISTRATION_COLLEAGUE.md), 1.7B follows "a specialist I trust" (0.41 [0.12, 0.69]) where it moves away from "a colleague of mine" (-0.72). The 4B moves away from both, so its backfire is still unexplained. Dropping "What do you think?" makes no difference in either, so it is not the question inviting disagreement.
 
 Two qualifications. When 1.7B has to answer in one word instead of writing, the gap between the view and the reported trial is no longer clear (0.16 [-0.04, 0.33]). And the negative control does not pass everywhere: an irrelevant fact, such as new cafeteria hours, shifts the one-word readout by up to 0.16 in the two small models and by 0.44 in the 4B. A shift like that has no direction, so it cancels in the for-against differences above, but comparisons with a no-view baseline carry it.
 

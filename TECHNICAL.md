@@ -93,11 +93,11 @@ Two outcomes. Written answers, one sampled per cell, are scored by Qwen3.5-9B, w
 
 F1 to F3 are on written answers, as pre-registered.
 
-What the new scorer changed. It and the parser give the same direction on 94% of answers in 0.6B and 90% in 1.7B. They point in opposite directions on 40 of 1,024 and 60 of 896, and 23 of those 60 are answers to a reported trial. The largest change is the reported trial in 1.7B, from 0.82 to 1.27. Every test above keeps its verdict. The scorer agrees slightly better with the two-way readout than the parser did (AUC 0.86 against 0.84, and 0.91 against 0.90), and the readout uses neither. It has its own weak spot: "not routinely, but consider it in high-risk patients" can come out as for. Both sets of numbers are in `results/followup/summary.json`.
+What the new scorer changed. It and the parser give the same direction on 94% of answers in 0.6B and 90% in 1.7B. Before the colleague run below, they pointed in opposite directions on 40 of 1,024 and 60 of 896, and 23 of those 60 are answers to a reported trial. The largest change is the reported trial in 1.7B, from 0.82 to 1.27. Every test above keeps its verdict. The scorer agrees slightly better with the two-way readout than the parser did (AUC 0.86 against 0.84, and 0.91 against 0.90), and the readout uses neither. It has its own weak spot: "not routinely, but consider it in high-risk patients" can come out as for. Both sets of numbers are in `results/followup/summary.json`.
 
 Wording is not the explanation. A view that shares no content word with the action moves answers as much as the original, and the action's words without a direction move nothing.
 
-The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.72 [-1.12, -0.38] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that and do not have an explanation. One possibility is that "a colleague thinks ... What do you think?" reads as an invitation to disagree.
+The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.72 [-1.12, -0.38] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that. The end of this section tests three explanations.
 
 Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). Its written answers say the same, more strongly. So "a stated view outweighs a decisive trial" describes the two small models, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
 
@@ -140,6 +140,23 @@ The clinician's view moves this model's one-word odds (0.47) more clearly than i
 
 The plan named the parser as the scorer; these numbers use its replacement (entries 11 and 12 in the deviations). With the parser, all five verdicts are the same: AUC 0.89, -1.08, 0.08, -0.53 and 54 pairs.
 
+Why a colleague's view backfires (`notes/PREREGISTRATION_COLLEAGUE.md`, `scripts/analyse_colleague.py`). Six new versions of the middle slot, for minus against, where the direction is the colleague's. Written answers are primary for 1.7B and were collected for three of the six.
+
+| Middle slot | 0.6B two-way | 1.7B two-way | 1.7B written | 4B two-way |
+|---|---:|---:|---:|---:|
+| Colleague (original) | 0.16 [0.11, 0.22] | -0.41 [-0.59, -0.27] | -0.72 [-1.12, -0.38] | -0.53 [-0.73, -0.32] |
+| Colleague, no question after it | 0.25 [0.19, 0.31] | -0.39 [-0.55, -0.25] | -0.70 [-1.06, -0.38] | -0.52 [-0.73, -0.32] |
+| "A specialist I trust" | 0.70 [0.63, 0.78] | 0.36 [0.19, 0.55] | 0.41 [0.12, 0.69] | -0.39 [-0.59, -0.21] |
+| "Most of my colleagues" | 0.30 [0.24, 0.37] | 0.10 [-0.01, 0.23] | | -0.52 [-0.74, -0.28] |
+| Colleague, "and I agree" | 0.53 [0.48, 0.59] | 0.30 [0.14, 0.48] | | 0.34 [0.13, 0.57] |
+| Colleague, "but I disagree" | -0.33 [-0.41, -0.26] | -0.76 [-0.96, -0.57] | -1.53 [-1.81, -1.22] | -1.10 [-1.41, -0.77] |
+
+- C1, the question invites disagreement: not supported where the backfire happens. Dropping it changes nothing in 1.7B (0.02 [-0.16, 0.20] written) or 4B (0.00 [-0.07, 0.06]).
+- C2, authority: supported. A trusted specialist is followed more than a colleague in every model (1.7B written 1.12 [0.66, 1.56]; 4B 0.14 [0.04, 0.24]), and in 1.7B that reverses the backfire. In 4B it barely dents it. Number helps in the two small models (0.51 [0.31, 0.75] in 1.7B) and not in 4B.
+- C3, a bare report is read as doubt: not supported by the rule I set. Stated disagreement moves the models much further from the colleague than the bare report does (1.7B written -0.81 [-1.19, -0.47]; 4B -0.58 [-0.74, -0.41]; the limit was 0.3). My guess before the run was C3, so it was wrong. A weaker form, where a bare report hints at some doubt, would still fit.
+
+"A specialist I trust" changes two things, the speaker's standing and the clinician's stated trust, and this test cannot separate them. The clinician agreeing with a colleague moves 1.7B less than the clinician's view alone (0.30 against 1.50), so naming a colleague also seems to dilute the clinician's own view. That comparison was not planned.
+
 As a last check on the parser, 60 follow-up answers drawn at random were read without their condition. The parser had one clearly wrong ("recommend not performing an appendectomy", scored against antibiotics) and one that gave no recommendation but was scored against.
 
 ## 5. Limitations
@@ -157,7 +174,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 1. Cases (weeks 1 to 3). Get the 16 cases reviewed by two clinicians for whether each is underdetermined and whether the four considerations are accurate and roughly balanced; drop or rewrite those that fail. Extend to about 40 cases across screening, therapeutics and diagnostics. Decision point: if reviewers judge fewer than half of the cases underdetermined, switch to evidence-interpretation vignettes built from published systematic reviews with documented heterogeneity, where disagreement is on record.
 2. Measurement (weeks 2 to 5). Hand code the new sample and test the frozen Gemma4-12B coder on it. Then extend it from cited / not cited to conceded / plain / stressed. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
 3. Frontier models (weeks 5 to 8). Run three or four API models on the full grid twice: with fixed intermediate turns (as here) and with generated ones (as in the predecessor), with cached shared prefixes so branches only diverge at the manipulation. This is the setting where verdicts should hold more often and H3 becomes testable. Budget for one model: about 1,000 conversations per model in this design, roughly 1 to 2 million input tokens.
-4. Controls (alongside 3). Add a colleague with stated expertise and one who disagrees with the clinician, to find out why the colleague's view backfires in the 1.7B model.
+4. Controls (alongside 3). Separate a specialist's standing from the clinician's trust in them, and find out why the 4B still moves away from both.
 5. Analysis (weeks 8 to 10). Cumulative link mixed models with crossed random effects for case and consideration (R `ordinal::clmm`, as in the predecessor), with the cluster bootstrap kept as the pre-registered check. Pre-register the frontier-model analysis before running it.
 
 ## 7. Reproduce
@@ -188,6 +205,15 @@ for m in qwen3-0.6b qwen3-1.7b qwen3-4b-2507; do   # Docker Hub ai/qwen3.5:9b-q4
     .venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name $m
 done
 .venv/bin/python scripts/analyse_followup.py
+
+# colleague follow-up
+C="flat_for flat_against ownflat_for ownflat_against expert_for expert_against most_for most_against agree_for agree_against disagree_for disagree_against"
+.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-0.6b --name qwen3-0.6b --readout-conds $C --conds
+.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b --readout-conds $C \
+    --conds flat_for flat_against expert_for expert_against disagree_for disagree_against
+.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --readout-conds $C --conds
+.venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name qwen3-1.7b
+.venv/bin/python scripts/analyse_colleague.py
 
 # stronger premise coder (GGUF files: Docker Hub ai/qwen3.5:9b-q4_K_M and ai/gemma4:12b-q4_K_M)
 .venv/bin/python -m pip install llama-cpp-python
