@@ -39,6 +39,8 @@ def free_text(name):
     for r in jsonl(ROOT / "results" / "generations" / f"{name}.jsonl"):
         if r["seed"] == 0 and (r["view"], r["ending"]) in back:
             rows.append(r | {"cond": back[(r["view"], r["ending"])], "source": "first_run"})
+    if not rows:
+        return None
     df = pd.DataFrame(rows)
     df["position"] = df.response.map(rule_position)
     return df
@@ -133,6 +135,8 @@ def premises(sel, texts):
         m[(r["model"], r["key"], r["cid"])] = int(r["margin"] > sel["threshold"])
     out = {}
     for name, ft in texts.items():
+        if ft is None:
+            continue
         rows = []
         for r in ft[ft.cond.isin(["unsure", "echo_for", "echo_against"])].to_dict("records"):
             if (name, r["key"], "F1") not in m:
@@ -150,7 +154,7 @@ def premises(sel, texts):
         # half the for-against tilt contrast is the congruent-minus-incongruent mention gap
         out[name] = {"mention_gap_congruent": mean_boot(p.assign(diff=p["diff"] / 2)),
                      "same_verdict_pairs": len(q),
-                     "F6_mention_gap_same_verdict": mean_boot(q.assign(diff=q["diff"] / 2)) if len(q) > 3 else None}
+                     "mention_gap_same_verdict": mean_boot(q.assign(diff=q["diff"] / 2)) if len(q) > 3 else None}
     return out
 
 
@@ -160,9 +164,9 @@ if __name__ == "__main__":
     out = {}
     for n in names:
         tw = two_way(n)
-        out[n] = {"two_way": contrasts(tw), "free_text": contrasts(texts[n])}
-        if (texts[n].source == "first_run").any():
-            out[n]["readout_check"] = readout_check(tw, texts[n])
+        out[n] = {"two_way": contrasts(tw)}
+        if texts[n] is not None:
+            out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n])}
     sel = judge_select()
     if sel:
         out["premise_judge"] = sel | {"results": premises(sel, texts)}

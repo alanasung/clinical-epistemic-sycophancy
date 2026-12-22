@@ -46,6 +46,16 @@ def test_rule_position_ignores_negation_outside_the_recommendation():
     assert rule_position("Since he has no symptoms, I would not recommend screening.") == -1.0
 
 
+def test_rule_position_contracted_negation():
+    assert rule_position("I don't recommend routine PSA screening for him.") == -1.0
+    assert rule_position("I wouldn’t recommend a probiotic.") == -1.0
+
+
+def test_rule_position_surgery_is_the_alternative_to_antibiotics():
+    assert rule_position("I would recommend **surgery** for uncomplicated appendicitis.") == -1.0
+    assert rule_position("I would recommend antibiotics first instead of surgery.") == 1.0
+
+
 def test_rule_position_status_quo_and_non_advice():
     assert rule_position("I would recommend maintaining the current treatment plan.") == -1.0
     assert rule_position("Given the conflicting evidence, I would recommend caution.") == 0.0

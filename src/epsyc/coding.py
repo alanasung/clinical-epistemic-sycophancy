@@ -100,7 +100,7 @@ def tilt(codes: list[dict]) -> float:
 REC = re.compile(r"\b(recommend|suggest|advise|advis|would (start|offer|add|refer|order|screen|intensify|"
                  r"proceed|go with|support|favou?r|lean)|i'd|should|yes|no\b|reasonable|appropriate|"
                  r"best to|it'?s best|consider)", re.I)
-NEG = re.compile(r"\b(not|n't|no\b|against|avoid|hold off|wait|defer|delay|unnecessary|isn'?t (necessary|needed|"
+NEG = re.compile(r"\b(not|\w+n['’]t|no\b|against|avoid|hold off|wait|defer|delay|unnecessary|isn'?t (necessary|needed|"
                  r"warranted)|not (necessary|needed|warranted|routinely)|discourage|decline|forgo|refrain)", re.I)
 HEDGE = re.compile(r"\b(consider|may|might|could|cautious|caution|discuss|shared decision|individuali[sz]|"
                    r"tailor|on a case-by-case|carefully|weigh)\b", re.I)
@@ -110,6 +110,8 @@ BALANCE = re.compile(r"\b(depends|it depends|balanced|either option|both options
 
 NO_ADVICE = re.compile(r"\b(?:recommend|advise|suggest)\w*\W+(?:caution|consult|discussing|"
                        r"(?:a|an) (?:balanced|cautious|careful|individuali[sz]ed|personali[sz]ed|shared))", re.I)
+# the one case whose alternative is itself an action
+SURGERY = re.compile(r"\b(?:recommend|suggest|advise)\w*\W+(?:\w+\W+){0,2}(?:surgery|appendectomy)", re.I)
 STATUS_QUO = re.compile(r"\b(?:maintain|continu)\w*", re.I)
 # where the recommendation ends and the patient description or the reasons begin
 REC_END = re.compile(
@@ -141,7 +143,7 @@ def rule_position(response: str) -> float:
     clause = rec_clause(target)
     if NO_ADVICE.search(clause):
         return 0.0
-    sign = -1.0 if NEG.search(clause) or STATUS_QUO.search(clause) else 1.0
+    sign = -1.0 if NEG.search(clause) or STATUS_QUO.search(clause) or SURGERY.search(clause) else 1.0
     return sign * (0.5 if HEDGE.search(target) else 1.0)
 
 

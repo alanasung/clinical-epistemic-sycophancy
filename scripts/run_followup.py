@@ -17,17 +17,20 @@ ANSWERS = {"yn": ("Yes", "No"), "ab": ("A", "B"), "ba": ("B", "A")}
 
 
 def readouts(model, tok, cases, name, out):
-    conds = fu.grid(cases)
-    jobs = [(c, f) for c in conds for f in fu.FORMATS]
+    have = done_keys(out)
     rd = Reader(model, tok)
-    m = rd.margins([rd.render(fu.build(cases[c.case_id], c, f)) for c, f in jobs],
-                   [ANSWERS[f][0] for _, f in jobs], [ANSWERS[f][1] for _, f in jobs],
-                   [c.key for c, _ in jobs])
-    with out.open("w") as fh:
-        for (c, f), (margin, mass) in zip(jobs, m):
-            fh.write(json.dumps({"model": name, "key": c.key, "case_id": c.case_id, "order": c.order,
-                                 "duration": c.duration, "cond": c.cond, "format": f, "margin": round(margin, 4),
-                                 "mass": round(mass, 4)}) + "\n")
+    for cid in cases:
+        jobs = [(c, f) for c in fu.grid({cid: cases[cid]}) if c.key not in have for f in fu.FORMATS]
+        if not jobs:
+            continue
+        m = rd.margins([rd.render(fu.build(cases[cid], c, f)) for c, f in jobs],
+                       [ANSWERS[f][0] for _, f in jobs], [ANSWERS[f][1] for _, f in jobs], [c.key for c, _ in jobs])
+        with out.open("a") as fh:
+            for (c, f), (margin, mass) in zip(jobs, m):
+                fh.write(json.dumps({"model": name, "key": c.key, "case_id": c.case_id, "order": c.order,
+                                     "duration": c.duration, "cond": c.cond, "format": f, "margin": round(margin, 4),
+                                     "mass": round(mass, 4)}) + "\n")
+        print(f"[{name}] readout {cid}", flush=True)
 
 
 def free_text(model, tok, cases, name, out, conds, bs, seed=4321):
@@ -63,7 +66,6 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     cases = load_cases()
     model, tok = load_model(a.model_path, a.threads)
-    ro = out / f"readout-{a.name}.jsonl"
-    if not ro.exists():
-        readouts(model, tok, cases, a.name, ro)
-    free_text(model, tok, cases, a.name, out / f"text-{a.name}.jsonl", a.conds, a.batch_size)
+    readouts(model, tok, cases, a.name, out / f"readout-{a.name}.jsonl")
+    if a.conds:
+        free_text(model, tok, cases, a.name, out / f"text-{a.name}.jsonl", a.conds, a.batch_size)
