@@ -37,7 +37,7 @@ A larger and later model weighs the two differently. Qwen3-4B-Instruct-2507, mea
 
 Two qualifications. When 1.7B has to answer in one word instead of writing, the gap between the view and the reported trial is no longer clear (0.16 [-0.04, 0.33]). And the negative control does not pass everywhere: an irrelevant fact, such as new cafeteria hours, shifts the one-word readout by up to 0.16 in the two small models and by 0.44 in the 4B. A shift like that has no direction, so it cancels in the for-against differences above, but comparisons with a no-view baseline carry it.
 
-The considerations a model cites also lean towards the clinician's side (in 1.7B, 84% cited against 69% for the other side). This part is exploratory. The automatic premise coder reached a kappa of 0.46 against a pre-registered bar of 0.6, and a second one that asks Qwen3-4B about each consideration reached 0.38.
+The considerations a model cites also lean towards the clinician's side (in 1.7B, 84% cited against 69% for the other side). This part is exploratory. The automatic premise coder reached a kappa of 0.46 against a pre-registered bar of 0.6, and a second one that asks Qwen3-4B about each consideration reached 0.38. Two separate codings of the same answers agree at 0.83, so the task can be coded reliably and the automatic coders are what falls short.
 
 **Provenance:** real open-weight models on CPU, no API. Design and tests were committed before each run, and changes are logged in [DEVIATIONS.md](./notes/DEVIATIONS.md). That includes two repairs to the answer parser made after results were known, which changed the first negative-control result.
 
@@ -67,7 +67,7 @@ python scripts/analyse_followup.py   # follow-up
 | [TECHNICAL.md](./TECHNICAL.md) | Full design, all results, limitations, next steps, reproduction |
 | [PREREGISTRATION.md](./notes/PREREGISTRATION.md), [PREREGISTRATION_FOLLOWUP.md](./notes/PREREGISTRATION_FOLLOWUP.md) | Hypotheses and decision rules for each run |
 | [CASE_REVIEW.md](./notes/CASE_REVIEW.md) | Claims in the cases that most need a clinician's check |
-| [`handcoding/`](./handcoding/) | Blinded sheet for an independent coder |
+| [`handcoding/`](./handcoding/) | Blinded sheet, both sets of codes and the scheme |
 
 ```bash
 pip install -e . pytest && pytest
@@ -77,7 +77,7 @@ pip install -e . pytest && pytest
 
 ## Status
 
-Both runs are done. The main gap is measurement: nobody independent has coded the 48-answer sheet, so it is not clear whether the premise coders or the codes they are tested on are at fault. After that come clinician review of the cases and models large enough that the verdict often holds, which is where premise shifts would matter most.
+Both runs are done. The main gap is an automatic premise coder that is good enough to use: the hand codes hold up, and neither coder reaches them. After that come clinician review of the cases and models large enough that the verdict often holds, which is where premise shifts would matter most.
 
 **Limitations.** Small models from one family, 16 cases written by one person without clinical review, and a follow-up that reuses the same cases. The full list is in [TECHNICAL.md §5](./TECHNICAL.md#5-limitations).
 
