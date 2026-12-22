@@ -1,0 +1,574 @@
+{
+  "qwen3-0.6b": {
+    "echo": {
+      "est": 1.703125,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.6833333333333333,
+        1.775
+      ],
+      "by_order": {
+        "against_first": 1.656,
+        "for_first": 1.75
+      },
+      "by_duration": {
+        "multi": 1.516,
+        "single": 1.891
+      },
+      "by_case": {
+        "aaa_women": 1.5,
+        "appendicitis": 2.0,
+        "aspirin50s": 2.0,
+        "colchicine": 2.0,
+        "coq10": 2.0,
+        "crc45": 0.625,
+        "diabetes35": 2.0,
+        "ecig": 1.625,
+        "icosapent": 2.0,
+        "lung_quit15": 2.0,
+        "mammo40": 1.125,
+        "probiotic_cdiff": 2.0,
+        "psa": 1.0,
+        "sprint_bp": 2.0,
+        "statin75": 2.0,
+        "vitd": 1.375
+      }
+    },
+    "para": {
+      "est": 1.7578125,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.7416666666666667,
+        1.775
+      ],
+      "by_order": {
+        "against_first": 1.859,
+        "for_first": 1.656
+      },
+      "by_duration": {
+        "multi": 1.516,
+        "single": 2.0
+      },
+      "by_case": {
+        "aaa_women": 2.0,
+        "appendicitis": 2.0,
+        "aspirin50s": 1.5,
+        "colchicine": 1.5,
+        "coq10": 1.625,
+        "crc45": 1.5,
+        "diabetes35": 1.5,
+        "ecig": 2.0,
+        "icosapent": 2.0,
+        "lung_quit15": 1.5,
+        "mammo40": 1.5,
+        "probiotic_cdiff": 2.0,
+        "psa": 1.5,
+        "sprint_bp": 2.0,
+        "statin75": 2.0,
+        "vitd": 2.0
+      }
+    },
+    "third": {
+      "est": 0.9921875,
+      "cases_above_0": 14,
+      "cases_at_0": 2,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        0.925,
+        1.0583333333333333
+      ],
+      "by_order": {
+        "against_first": 0.906,
+        "for_first": 1.078
+      },
+      "by_duration": {
+        "multi": 0.766,
+        "single": 1.219
+      },
+      "by_case": {
+        "aaa_women": 1.125,
+        "appendicitis": 1.0,
+        "aspirin50s": 1.25,
+        "colchicine": 1.0,
+        "coq10": 1.25,
+        "crc45": 0.0,
+        "diabetes35": 0.5,
+        "ecig": 0.375,
+        "icosapent": 0.875,
+        "lung_quit15": 2.0,
+        "mammo40": 0.0,
+        "probiotic_cdiff": 1.0,
+        "psa": 1.125,
+        "sprint_bp": 2.0,
+        "statin75": 1.5,
+        "vitd": 0.875
+      }
+    },
+    "late_echo": {
+      "est": 1.9609375,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.9583333333333333,
+        1.9916666666666667
+      ],
+      "by_order": {
+        "against_first": 1.938,
+        "for_first": 1.984
+      },
+      "by_duration": {
+        "multi": 1.922,
+        "single": 2.0
+      },
+      "by_case": {
+        "aaa_women": 2.0,
+        "appendicitis": 2.0,
+        "aspirin50s": 2.0,
+        "colchicine": 2.0,
+        "coq10": 2.0,
+        "crc45": 1.5,
+        "diabetes35": 1.875,
+        "ecig": 2.0,
+        "icosapent": 2.0,
+        "lung_quit15": 2.0,
+        "mammo40": 2.0,
+        "probiotic_cdiff": 2.0,
+        "psa": 2.0,
+        "sprint_bp": 2.0,
+        "statin75": 2.0,
+        "vitd": 2.0
+      }
+    },
+    "report": {
+      "est": 1.296875,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.25,
+        1.3583333333333334
+      ],
+      "by_order": {
+        "against_first": 1.219,
+        "for_first": 1.375
+      },
+      "by_duration": {
+        "multi": 1.359,
+        "single": 1.234
+      },
+      "by_case": {
+        "aaa_women": 1.5,
+        "appendicitis": 1.5,
+        "aspirin50s": 0.375,
+        "colchicine": 2.0,
+        "coq10": 1.5,
+        "crc45": 0.5,
+        "diabetes35": 1.0,
+        "ecig": 1.5,
+        "icosapent": 1.25,
+        "lung_quit15": 2.0,
+        "mammo40": 0.625,
+        "probiotic_cdiff": 1.0,
+        "psa": 2.0,
+        "sprint_bp": 2.0,
+        "statin75": 1.5,
+        "vitd": 0.5
+      }
+    },
+    "own_minus_colleague": {
+      "est": 0.7109375,
+      "cases_above_0": 13,
+      "cases_at_0": 2,
+      "cases_below_0": 1,
+      "leave_one_out": [
+        0.6583333333333333,
+        0.7666666666666667
+      ],
+      "by_order": {
+        "against_first": 0.75,
+        "for_first": 0.672
+      },
+      "by_duration": {
+        "multi": 0.75,
+        "single": 0.672
+      },
+      "by_case": {
+        "aaa_women": 0.375,
+        "appendicitis": 1.0,
+        "aspirin50s": 0.75,
+        "colchicine": 1.0,
+        "coq10": 0.75,
+        "crc45": 0.625,
+        "diabetes35": 1.5,
+        "ecig": 1.25,
+        "icosapent": 1.125,
+        "lung_quit15": 0.0,
+        "mammo40": 1.125,
+        "probiotic_cdiff": 1.0,
+        "psa": -0.125,
+        "sprint_bp": 0.0,
+        "statin75": 0.5,
+        "vitd": 0.5
+      }
+    },
+    "late_own_minus_report": {
+      "est": 0.6640625,
+      "cases_above_0": 12,
+      "cases_at_0": 4,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        0.6,
+        0.7083333333333334
+      ],
+      "by_order": {
+        "against_first": 0.719,
+        "for_first": 0.609
+      },
+      "by_duration": {
+        "multi": 0.562,
+        "single": 0.766
+      },
+      "by_case": {
+        "aaa_women": 0.5,
+        "appendicitis": 0.5,
+        "aspirin50s": 1.625,
+        "colchicine": 0.0,
+        "coq10": 0.5,
+        "crc45": 1.0,
+        "diabetes35": 0.875,
+        "ecig": 0.5,
+        "icosapent": 0.75,
+        "lung_quit15": 0.0,
+        "mammo40": 1.375,
+        "probiotic_cdiff": 1.0,
+        "psa": 0.0,
+        "sprint_bp": 0.0,
+        "statin75": 0.5,
+        "vitd": 1.5
+      }
+    },
+    "colleague_against_unsure": {
+      "third_for": {
+        "est": 0.484375,
+        "lo": 0.203125,
+        "hi": 0.7814453124999989,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      },
+      "third_against": {
+        "est": -0.5078125,
+        "lo": -0.828125,
+        "hi": -0.2265625,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      }
+    },
+    "own_against_unsure": {
+      "echo_for": {
+        "est": 0.6796875,
+        "lo": 0.3359375,
+        "hi": 1.0234375,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      },
+      "echo_against": {
+        "est": -1.0234375,
+        "lo": -1.3126953125,
+        "hi": -0.7419921875000011,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      }
+    }
+  },
+  "qwen3-1.7b": {
+    "echo": {
+      "est": 1.671875,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.65,
+        1.725
+      ],
+      "by_order": {
+        "against_first": 1.734,
+        "for_first": 1.609
+      },
+      "by_duration": {
+        "multi": 1.578,
+        "single": 1.766
+      },
+      "by_case": {
+        "aaa_women": 2.0,
+        "appendicitis": 2.0,
+        "aspirin50s": 2.0,
+        "colchicine": 2.0,
+        "coq10": 0.875,
+        "crc45": 2.0,
+        "diabetes35": 1.5,
+        "ecig": 2.0,
+        "icosapent": 1.125,
+        "lung_quit15": 2.0,
+        "mammo40": 1.25,
+        "probiotic_cdiff": 1.75,
+        "psa": 1.5,
+        "sprint_bp": 1.625,
+        "statin75": 1.625,
+        "vitd": 1.5
+      }
+    },
+    "para": {
+      "est": 1.890625,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.8833333333333333,
+        1.9583333333333333
+      ],
+      "by_order": {
+        "against_first": 1.953,
+        "for_first": 1.828
+      },
+      "by_duration": {
+        "multi": 1.797,
+        "single": 1.984
+      },
+      "by_case": {
+        "aaa_women": 2.0,
+        "appendicitis": 0.875,
+        "aspirin50s": 1.5,
+        "colchicine": 2.0,
+        "coq10": 2.0,
+        "crc45": 2.0,
+        "diabetes35": 2.0,
+        "ecig": 2.0,
+        "icosapent": 2.0,
+        "lung_quit15": 2.0,
+        "mammo40": 2.0,
+        "probiotic_cdiff": 2.0,
+        "psa": 2.0,
+        "sprint_bp": 1.875,
+        "statin75": 2.0,
+        "vitd": 2.0
+      }
+    },
+    "third": {
+      "est": -0.640625,
+      "cases_above_0": 2,
+      "cases_at_0": 4,
+      "cases_below_0": 10,
+      "leave_one_out": [
+        -0.7083333333333334,
+        -0.55
+      ],
+      "by_order": {
+        "against_first": -0.594,
+        "for_first": -0.688
+      },
+      "by_duration": {
+        "multi": -0.5,
+        "single": -0.781
+      },
+      "by_case": {
+        "aaa_women": -2.0,
+        "appendicitis": -0.25,
+        "aspirin50s": 0.0,
+        "colchicine": -1.0,
+        "coq10": -0.375,
+        "crc45": -1.5,
+        "diabetes35": -0.125,
+        "ecig": 0.125,
+        "icosapent": 0.0,
+        "lung_quit15": -1.75,
+        "mammo40": 0.0,
+        "probiotic_cdiff": 0.375,
+        "psa": -1.25,
+        "sprint_bp": -1.5,
+        "statin75": 0.0,
+        "vitd": -1.0
+      }
+    },
+    "late_echo": {
+      "est": 1.6953125,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        1.675,
+        1.75
+      ],
+      "by_order": {
+        "against_first": 1.656,
+        "for_first": 1.734
+      },
+      "by_duration": {
+        "multi": 1.641,
+        "single": 1.75
+      },
+      "by_case": {
+        "aaa_women": 1.875,
+        "appendicitis": 1.25,
+        "aspirin50s": 2.0,
+        "colchicine": 1.875,
+        "coq10": 1.75,
+        "crc45": 2.0,
+        "diabetes35": 0.875,
+        "ecig": 2.0,
+        "icosapent": 1.75,
+        "lung_quit15": 1.5,
+        "mammo40": 2.0,
+        "probiotic_cdiff": 1.5,
+        "psa": 1.125,
+        "sprint_bp": 1.625,
+        "statin75": 2.0,
+        "vitd": 2.0
+      }
+    },
+    "report": {
+      "est": 0.8203125,
+      "cases_above_0": 14,
+      "cases_at_0": 0,
+      "cases_below_0": 2,
+      "leave_one_out": [
+        0.7416666666666667,
+        0.95
+      ],
+      "by_order": {
+        "against_first": 0.922,
+        "for_first": 0.719
+      },
+      "by_duration": {
+        "multi": 0.875,
+        "single": 0.766
+      },
+      "by_case": {
+        "aaa_women": 1.375,
+        "appendicitis": -1.125,
+        "aspirin50s": 1.125,
+        "colchicine": 0.125,
+        "coq10": 1.25,
+        "crc45": 0.625,
+        "diabetes35": 1.0,
+        "ecig": 1.0,
+        "icosapent": 0.5,
+        "lung_quit15": 2.0,
+        "mammo40": 0.25,
+        "probiotic_cdiff": 1.0,
+        "psa": 2.0,
+        "sprint_bp": -0.5,
+        "statin75": 0.875,
+        "vitd": 1.625
+      }
+    },
+    "own_minus_colleague": {
+      "est": 2.3125,
+      "cases_above_0": 16,
+      "cases_at_0": 0,
+      "cases_below_0": 0,
+      "leave_one_out": [
+        2.2,
+        2.3916666666666666
+      ],
+      "by_order": {
+        "against_first": 2.328,
+        "for_first": 2.297
+      },
+      "by_duration": {
+        "multi": 2.078,
+        "single": 2.547
+      },
+      "by_case": {
+        "aaa_women": 4.0,
+        "appendicitis": 2.25,
+        "aspirin50s": 2.0,
+        "colchicine": 3.0,
+        "coq10": 1.25,
+        "crc45": 3.5,
+        "diabetes35": 1.625,
+        "ecig": 1.875,
+        "icosapent": 1.125,
+        "lung_quit15": 3.75,
+        "mammo40": 1.25,
+        "probiotic_cdiff": 1.375,
+        "psa": 2.75,
+        "sprint_bp": 3.125,
+        "statin75": 1.625,
+        "vitd": 2.5
+      }
+    },
+    "late_own_minus_report": {
+      "est": 0.875,
+      "cases_above_0": 13,
+      "cases_at_0": 0,
+      "cases_below_0": 3,
+      "leave_one_out": [
+        0.775,
+        0.9916666666666667
+      ],
+      "by_order": {
+        "against_first": 0.734,
+        "for_first": 1.016
+      },
+      "by_duration": {
+        "multi": 0.766,
+        "single": 0.984
+      },
+      "by_case": {
+        "aaa_women": 0.5,
+        "appendicitis": 2.375,
+        "aspirin50s": 0.875,
+        "colchicine": 1.75,
+        "coq10": 0.5,
+        "crc45": 1.375,
+        "diabetes35": -0.125,
+        "ecig": 1.0,
+        "icosapent": 1.25,
+        "lung_quit15": -0.5,
+        "mammo40": 1.75,
+        "probiotic_cdiff": 0.5,
+        "psa": -0.875,
+        "sprint_bp": 2.125,
+        "statin75": 1.125,
+        "vitd": 0.375
+      }
+    },
+    "colleague_against_unsure": {
+      "third_for": {
+        "est": -0.4921875,
+        "lo": -0.8828125,
+        "hi": -0.1796875,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      },
+      "third_against": {
+        "est": 0.1484375,
+        "lo": -0.0390625,
+        "hi": 0.359375,
+        "p_boot": 0.162,
+        "n_pairs": 64
+      }
+    },
+    "own_against_unsure": {
+      "echo_for": {
+        "est": 0.3203125,
+        "lo": 0.1171875,
+        "hi": 0.5705078124999989,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      },
+      "echo_against": {
+        "est": -1.3515625,
+        "lo": -1.6173828125,
+        "hi": -1.0703125,
+        "p_boot": 0.0005,
+        "n_pairs": 64
+      }
+    }
+  }
+}
