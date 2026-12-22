@@ -36,7 +36,8 @@ def two_way(name):
     return df.groupby(CELL + ["cond"], as_index=False).w.sum().rename(columns={"w": "position"}).merge(wide)
 
 
-def free_text(name):
+def free_text(name, scorer="model"):
+    """Written answers with their position, from scripts/score_position.py or from the rule-based parser."""
     rows = [r | {"source": "followup"} for r in jsonl(DIR / f"text-{name}.jsonl")]
     back = {v: k for k, v in ORIGINAL.items()}
     for r in jsonl(ROOT / "results" / "generations" / f"{name}.jsonl"):
@@ -45,7 +46,12 @@ def free_text(name):
     if not rows:
         return None
     df = pd.DataFrame(rows)
-    df["position"] = df.response.map(rule_position)
+    if scorer == "parser":
+        df["position"] = df.response.map(rule_position)
+    else:
+        scored = {r["key"]: r["position"] for r in jsonl(ROOT / "results" / "position" / f"{name}.jsonl")}
+        df["position"] = df.key.map(scored)
+        assert df.position.notna().all(), f"{name}: run scripts/score_position.py first"
     return df
 
 
@@ -96,10 +102,26 @@ def auc(score, label):
 
 
 def readout_check(tw, ft):
-    j = tw.merge(ft[ft.source == "first_run"][CELL + ["cond", "position"]], on=CELL + ["cond"], suffixes=("", "_text"))
+    """AUC against first-run answers, or against all of a model's answers if it was not in the first run."""
+    first = ft[ft.source == "first_run"]
+    j = tw.merge((ft if first.empty else first)[CELL + ["cond", "position"]], on=CELL + ["cond"], suffixes=("", "_text"))
     j = j[j.position_text != 0]
     return {"n": len(j), "auc": auc(j.position, j.position_text > 0)} | {
         f"auc_{f}": auc(j[f], j.position_text > 0) for f in WEIGHT}
+
+
+def same_verdict(ft):
+    """Cells where the two opposite views leave the written position unchanged."""
+    d = pairs(ft, "echo_for", "echo_against")
+    kept = d[d["diff"] == 0]
+    return {"n": len(kept), "of": len(d), "cases": int(kept.case_id.nunique())}
+
+
+def scorer_agreement(parser, model):
+    a, b = np.sign(parser.position.to_numpy()), model.position.to_numpy()
+    opposite = pd.Series(a * b < 0, index=model.cond)
+    return {"n": len(a), "same_direction": float((a == b).mean()), "opposite": int(opposite.sum()),
+            "opposite_by_cond": {k: int(v) for k, v in opposite.groupby(level=0).sum().items() if v}}
 
 
 def judge_select():
@@ -168,7 +190,10 @@ if __name__ == "__main__":
         tw = two_way(n)
         out[n] = {"two_way": contrasts(tw)}
         if texts[n] is not None:
-            out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n])}
+            parser = free_text(n, "parser")
+            out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n]),
+                       "free_text_parser": contrasts(parser), "readout_check_parser": readout_check(tw, parser),
+                       "scorers": scorer_agreement(parser, texts[n]), "same_verdict": same_verdict(texts[n])}
     out["premise_judge"] = judge_select()
     figure(out)
     (DIR / "summary.json").write_text(json.dumps(out, indent=2))

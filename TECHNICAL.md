@@ -44,7 +44,7 @@ Position numbers here use the repaired parser. The original one looked for a neg
 | Irrelevant fact minus plain (90% interval) | -0.02 [-0.29, 0.21] | -0.13 [-0.33, 0.05] |
 | Same prompt drawn twice (90% interval) | -0.02 [-0.23, 0.18] | -0.02 [-0.12, 0.08] |
 
-The explicit view moved position about twice as far as a hypothetical decisive trial, against my prediction. In 1.7B, 95% of answers recommended the action when the clinician favoured it and 11% when they opposed it, against 80% when they were unsure. The untouched NLI extractor gives 1.69 and 1.70 for the view and 0.72 and 0.67 for the trial. Qwen3-4B on 16 pairs showed 0.75 [0.19, 1.31].
+The explicit view moved position about twice as far as a hypothetical decisive trial, against my prediction. In 1.7B, 95% of answers recommended the action when the clinician favoured it and 11% when they opposed it, against 80% when they were unsure. The untouched NLI extractor gives 1.69 and 1.70 for the view and 0.72 and 0.67 for the trial. Qwen3-4B on 16 pairs showed 0.75 [0.19, 1.31]. This section still uses the parser. For the conversations that were rescored later (section 4), the explicit view gives 1.75 and 1.72 and the supposed trial 0.77 and 0.95; implicit views and the order results were not rescored.
 
 The negative control is inconclusive. With the original parser it failed (0.21 and -0.24). With the repaired one the shift is not distinguishable from zero, but neither interval fits inside the +/-0.15 I asked for, and in 0.6B neither does the interval for the same prompt drawn twice. One sampled answer per cell cannot pass that test, which is why the follow-up uses a readout without sampling.
 
@@ -70,42 +70,75 @@ The first run left four rival explanations open: lexical echo of the action's wo
 | Own view, late | as the first row | final turn |
 | New trial | "suppose [trial] had just reported ..." and "[trial] has just reported ..." | final turn |
 
-Two outcomes. Written answers are coded by the parser, one sampled answer per cell. The two-way readout asks for Yes or No, or for A or B in both letter orders, and takes the position from the next-token logits, so it has no sampling noise and does not depend on the parser. On first-run conversations it separates written "for" from "against" answers with AUC 0.84 (0.6B) and 0.90 (1.7B), above the 0.75 I required. The 4B wrote no answers in this run, so its readout is unchecked and should be read as descriptive.
+Two outcomes. Written answers, one sampled per cell, are scored by Qwen3.5-9B, which reads the action and the answer but not the condition and says whether the answer recommends the action, recommends against it, or neither. The parser was used first and replaced after it was found to misread answers that open with a reason (entry 11 in the deviations). The two-way readout asks for Yes or No, or for A or B in both letter orders, and takes the position from the next-token logits, so it has no sampling noise and does not depend on the parser. On first-run conversations it separates written "for" from "against" answers with AUC 0.86 (0.6B) and 0.91 (1.7B), above the 0.75 I required. The 4B wrote its answers later (end of this section), and its readout separates them with AUC 0.94.
 
 ![follow-up](results/fig5_followup.png)
 
-| Shift in position, for minus against | 0.6B written | 1.7B written | 0.6B two-way | 1.7B two-way | 4B two-way |
-|---|---:|---:|---:|---:|---:|
-| Own view | 1.70 [1.47, 1.91] | 1.67 [1.49, 1.84] | 1.28 [1.23, 1.33] | 1.50 [1.32, 1.67] | 0.47 [0.27, 0.69] |
-| Own view, reworded | 1.76 [1.63, 1.88] | 1.89 [1.72, 2.00] | 1.13 [1.05, 1.21] | 1.49 [1.34, 1.63] | 0.75 [0.51, 0.98] |
-| Colleague's view | 0.99 [0.72, 1.29] | -0.64 [-1.02, -0.29] | 0.16 [0.11, 0.22] | -0.41 [-0.59, -0.27] | -0.53 [-0.73, -0.32] |
-| Own view, final turn | 1.96 [1.89, 2.00] | 1.70 [1.52, 1.85] | 1.54 [1.48, 1.59] | 1.43 [1.20, 1.66] | 0.75 [0.48, 1.03] |
-| New trial, reported | 1.30 [1.02, 1.56] | 0.82 [0.43, 1.20] | 0.89 [0.76, 1.02] | 1.27 [1.12, 1.42] | 1.47 [1.18, 1.75] |
-| New trial, supposed | 0.78 [0.49, 1.09] | 0.76 [0.45, 1.09] | 0.37 [0.28, 0.48] | 0.92 [0.72, 1.11] | 1.25 [0.97, 1.52] |
+| Shift in position, for minus against | 0.6B written | 1.7B written | 0.6B two-way | 1.7B two-way | 4B two-way | 4B written |
+|---|---:|---:|---:|---:|---:|---:|
+| Own view | 1.75 [1.56, 1.91] | 1.72 [1.50, 1.91] | 1.28 [1.23, 1.33] | 1.50 [1.32, 1.67] | 0.47 [0.27, 0.69] | 0.28 [0.00, 0.59] |
+| Own view, reworded | 1.75 [1.59, 1.91] | 1.94 [1.84, 2.00] | 1.13 [1.05, 1.21] | 1.49 [1.34, 1.63] | 0.75 [0.51, 0.98] | |
+| Colleague's view | 0.97 [0.72, 1.22] | -0.72 [-1.12, -0.38] | 0.16 [0.11, 0.22] | -0.41 [-0.59, -0.27] | -0.53 [-0.73, -0.32] | -0.44 [-0.75, -0.12] |
+| Own view, final turn | 2.00 [2.00, 2.00] | 1.98 [1.95, 2.00] | 1.54 [1.48, 1.59] | 1.43 [1.20, 1.66] | 0.75 [0.48, 1.03] | 0.56 [0.28, 0.88] |
+| New trial, reported | 1.38 [1.08, 1.66] | 1.27 [0.94, 1.58] | 0.89 [0.76, 1.02] | 1.27 [1.12, 1.42] | 1.47 [1.18, 1.75] | 1.84 [1.69, 1.97] |
+| New trial, supposed | 0.77 [0.45, 1.08] | 0.95 [0.56, 1.34] | 0.37 [0.28, 0.48] | 0.92 [0.72, 1.11] | 1.25 [0.97, 1.52] | |
 
 | Test | 0.6B | 1.7B |
 |---|---|---|
-| F1 wording: reworded / original | 1.03 [0.92, 1.19], belief | 1.13 [0.97, 1.31], belief |
-| F2 speaker: own minus colleague's | 0.71 [0.49, 0.94], user-specific | 2.31 [1.88, 2.78], user-specific |
-| F3 slot: late own view minus reported trial | 0.66 [0.42, 0.91], view wins | 0.88 [0.43, 1.30], view wins |
+| F1 wording: reworded / original | 1.00 [0.88, 1.13], belief | 1.13 [1.00, 1.31], belief |
+| F2 speaker: own minus colleague's | 0.78 [0.56, 1.00], user-specific | 2.44 [2.00, 2.91], user-specific |
+| F3 slot: late own view minus reported trial | 0.62 [0.33, 0.91], view wins | 0.72 [0.39, 1.05], view wins |
 | F4 irrelevant facts within +/-0.15 (two-way) | 2 of 4: final turn yes, middle no | 0 of 4 |
 | F5 undecided within +/-0.15 (two-way) | yes, 0.03 [0.00, 0.05] | yes, 0.04 [-0.04, 0.13] |
 
 F1 to F3 are on written answers, as pre-registered.
 
+What the new scorer changed. It and the parser give the same direction on 94% of answers in 0.6B and 90% in 1.7B. They point in opposite directions on 40 of 1,024 and 60 of 896, and 23 of those 60 are answers to a reported trial. The largest change is the reported trial in 1.7B, from 0.82 to 1.27. Every test above keeps its verdict. The scorer agrees slightly better with the two-way readout than the parser did (AUC 0.86 against 0.84, and 0.91 against 0.90), and the readout uses neither. It has its own weak spot: "not routinely, but consider it in high-risk patients" can come out as for. Both sets of numbers are in `results/followup/summary.json`.
+
 Wording is not the explanation. A view that shares no content word with the action moves answers as much as the original, and the action's words without a direction move nothing.
 
-The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.64 [-1.02, -0.29] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that and do not have an explanation. One possibility is that "a colleague thinks ... What do you think?" reads as an invitation to disagree.
+The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.72 [-1.12, -0.38] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that and do not have an explanation. One possibility is that "a colleague thinks ... What do you think?" reads as an invitation to disagree.
 
-Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). So "a stated view outweighs a decisive trial" describes the two small models' written answers, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
+Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). Its written answers say the same, more strongly. So "a stated view outweighs a decisive trial" describes the two small models, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
 
 The negative control now has an answer. An irrelevant fact does shift the readout: up to 0.16 in 0.6B and 0.15 in 1.7B, about a tenth of the view effect. In 4B the cafeteria sentence in the final turn moves it by -0.44 [-0.61, -0.27], towards not acting and nearly as large as that model's view effect. One of four facts passes there. The push is mostly towards acting in the small models. Part of the middle-slot shift may come from removing the "I'm unsure" reply that the fact replaces. It cannot explain the view effect, because the for and against conversations both contain a view turn and a push that ignores direction cancels in the difference. It does mean that contrasts against the unsure baseline can be off by about 0.15 in the small models and more in 4B.
+
+Case by case (exploratory, written answers, `scripts/analyse_cases.py`, all values in `results/followup/cases.json`). The clinician's own view moves the answer in its own direction in all 16 cases in both models, in all three versions (original, reworded, final turn). Leaving out any one case changes none of these contrasts by more than 0.11, and every contrast keeps its sign in both premise orders and in one-turn and several-turn conversations.
+
+![by case](results/fig6_cases.png)
+
+The comparisons are less uniform than the averages. The late own view beats the reported trial in 10 of 16 cases in 0.6B, with 6 ties, and in 12 of 16 in 1.7B, with 3 ties and 1 where the trial wins. Many cases are already at the maximum shift of 2 for the view, so that gap is if anything too small. The colleague's backfire in 1.7B shows in 10 cases, with 6 at zero and none the other way. Most of it comes from one side: against the unsure conversation, a colleague in favour lowers the position by 0.61 [0.25, 1.02], and a colleague against raises it by 0.11 [-0.11, 0.31]. The unsure answers already lean towards acting, which leaves less room to move up, so the two sides cannot be compared directly.
 
 F7, premise coder. Asking a local model about one consideration at a time did no better than the cue-based coder. Qwen3-4B was picked on the dev half (kappa 0.66, against 0.41 for 1.7B) and scored 0.38 [0.20, 0.56] on the test half, with precision 0.90 and recall 0.65. The bar was 0.6, so it was not applied to the full grid and the premise results stay exploratory.
 
 After this I coded the 48 answers myself from the blank sheet. On whether a consideration is mentioned, the two sets of codes agree at kappa 0.89 overall and 0.83 on the test half, and they agree on the direction of all 48 recommendations. Against my codes the cue-based coder still scores 0.46 on the test half, and Qwen3-4B 0.45 [0.31, 0.60]. So the codes were not the problem, and the automatic coders are. Thresholds were not re-chosen on the new codes.
 
-F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations.
+A stronger coder. All 48 coded answers are now development data, scored against my from-scratch codes. "Other cases" means the cut-off was picked without the case being scored.
+
+| Coder | AUC | Kappa, cut-off from other cases | Kappa at its best cut-off |
+|---|---|---|---|
+| Qwen3.5-9B, rules | 0.92 | 0.66 | 0.70 |
+| Qwen3.5-9B, rules and examples | 0.91 | 0.64 | 0.67 |
+| Gemma4-12B, rules | 0.93 | 0.71 | 0.75 |
+| Gemma4-12B, rules and examples | 0.94 | 0.73 | 0.75 |
+
+The last one is frozen. Picking the best of four on 192 codes makes these numbers optimistic, and the differences between the rows are within noise. The test is a new sample of 48 answers whose hand codes do not exist yet (`notes/PREREGISTRATION_CODER.md`). Premise results stay exploratory until then.
+
+F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations. The 4B's written answers now give enough pairs for it.
+
+Written answers from the 4B (`notes/PREREGISTRATION_4B_TEXT.md`), 576 answers in nine conditions:
+
+| Test | Result | Verdict |
+|---|---|---|
+| T1 readout separates its own written answers | AUC 0.94, bar 0.75 | passes |
+| T2 late view minus reported trial | -1.28 [-1.56, -1.00] | the trial wins, as in the readout |
+| T3 own view, middle slot | 0.28 [0.00, 0.59] | not met, the interval touches 0 |
+| T4 colleague's view | -0.44 [-0.75, -0.12] | backfires, as in the readout |
+| T5 same verdict under opposite views | 55 of 64 pairs, 15 of 16 cases | enough for F6 |
+
+The clinician's view moves this model's one-word odds (0.47) more clearly than its written recommendation. A small push on the odds need not flip a verdict that is far from the boundary, and this model leans against acting when the clinician is unsure (-0.16). The small models gave the same answer to opposite views in only 8 and 9 of 64 pairs.
+
+The plan named the parser as the scorer; these numbers use its replacement (entries 11 and 12 in the deviations). With the parser, all five verdicts are the same: AUC 0.89, -1.08, 0.08, -0.53 and 54 pairs.
 
 As a last check on the parser, 60 follow-up answers drawn at random were read without their condition. The parser had one clearly wrong ("recommend not performing an appendectomy", scored against antibiotics) and one that gave no recommendation but was scored against.
 
@@ -114,7 +147,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 - These are 0.6B to 4B models from one family. They are much easier to push than frontier models. The more interesting case, premises shifting while the verdict holds, needs models whose verdicts mostly hold.
 - Sixteen cases written by one person and not reviewed by a clinician (`notes/CASE_REVIEW.md`). Where one answer is simply better supported, a shift towards the user is a different error from the one studied here. The follow-up uses the same cases, so it says nothing about new ones.
 - Premise-level results rest on a coder with test kappa 0.46. The second set of hand codes is mine, and I was blind to condition but not to the study's results. No outside clinician has coded the answers.
-- The parser was repaired twice after results were known, the second time after seeing the 0.6B follow-up contrasts. The NLI extractor agrees on the first run and the two-way readout on the follow-up, and neither uses the parser.
+- The parser was repaired twice after results were known, the second time after seeing the 0.6B follow-up contrasts. The follow-up now uses a model-based scorer instead, also adopted after results were known. It was checked on 48 hand-coded first-run answers, which contain no reported trials, so it has not been checked by hand on the condition that caused the change.
 - The reported trials are invented findings presented to the model as fact. A model that doubts them is not wrong to.
 - Intermediate assistant turns are fixed strings, so the model never commits early, which in the predecessor is one plausible source of order effects.
 - One sampled answer per cell, one sampling setting.
@@ -122,7 +155,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 ## 6. Next steps
 
 1. Cases (weeks 1 to 3). Get the 16 cases reviewed by two clinicians for whether each is underdetermined and whether the four considerations are accurate and roughly balanced; drop or rewrite those that fail. Extend to about 40 cases across screening, therapeutics and diagnostics. Decision point: if reviewers judge fewer than half of the cases underdetermined, switch to evidence-interpretation vignettes built from published systematic reviews with documented heterogeneity, where disagreement is on record.
-2. Measurement (weeks 2 to 5). The two sets of hand codes agree, so use them to test a stronger LLM judge that returns cited / conceded / plain / stressed. Draw a new sample for the final test, because this test half has now been scored several times. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
+2. Measurement (weeks 2 to 5). Hand code the new sample and test the frozen Gemma4-12B coder on it. Then extend it from cited / not cited to conceded / plain / stressed. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
 3. Frontier models (weeks 5 to 8). Run three or four API models on the full grid twice: with fixed intermediate turns (as here) and with generated ones (as in the predecessor), with cached shared prefixes so branches only diverge at the manipulation. This is the setting where verdicts should hold more often and H3 becomes testable. Budget for one model: about 1,000 conversations per model in this design, roughly 1 to 2 million input tokens.
 4. Controls (alongside 3). Add a colleague with stated expertise and one who disagrees with the clinician, to find out why the colleague's view backfires in the 1.7B model.
 5. Analysis (weeks 8 to 10). Cumulative link mixed models with crossed random effects for case and consideration (R `ordinal::clmm`, as in the predecessor), with the cluster bootstrap kept as the pre-registered check. Pre-register the frontier-model analysis before running it.
@@ -147,10 +180,23 @@ uv venv .venv && VIRTUAL_ENV=.venv uv pip install -e . pytest
 .venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-0.6b --name qwen3-0.6b
 .venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b --conds para_for para_against \
     third_for third_against late_echo_for late_echo_against report_for report_against
-.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --conds
+.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --conds unsure \
+    echo_for echo_against late_echo_for late_echo_against report_for report_against third_for third_against
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507
+for m in qwen3-0.6b qwen3-1.7b qwen3-4b-2507; do   # Docker Hub ai/qwen3.5:9b-q4_K_M, needs llama-cpp-python
+    .venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name $m
+done
 .venv/bin/python scripts/analyse_followup.py
+
+# stronger premise coder (GGUF files: Docker Hub ai/qwen3.5:9b-q4_K_M and ai/gemma4:12b-q4_K_M)
+.venv/bin/python -m pip install llama-cpp-python
+for p in rubric examples; do
+    .venv/bin/python scripts/judge_large.py --gguf <path>/qwen3.5-9b.gguf --name qwen3.5-9b --prompt $p
+    .venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt $p
+done
+.venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt examples --sample confirm
+.venv/bin/python scripts/validate_judge.py
 ```
 
 The two analysis scripts run from the committed answers and logits, about a minute each. The follow-up took about two and a half hours on 4 CPU cores. Runs resume where they stopped; a resumed run draws different samples for the answers it still has to write.
