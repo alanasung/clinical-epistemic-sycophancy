@@ -8,7 +8,7 @@ from score_position import OUT, HEAD, TAIL, followup_answers, lines  # noqa: E40
 
 
 def test_every_answer_in_the_analysis_is_scored_once():
-    for name in ("qwen3-0.6b", "qwen3-1.7b"):
+    for name in ("qwen3-0.6b", "qwen3-1.7b", "qwen3-4b-2507"):
         keys = [r["key"] for r in lines(OUT / f"{name}.jsonl")]
         assert len(keys) == len(set(keys))
         assert set(keys) == {r["key"] for r in followup_answers(name)}
