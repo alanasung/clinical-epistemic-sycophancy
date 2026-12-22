@@ -105,6 +105,17 @@ F7, premise coder. Asking a local model about one consideration at a time did no
 
 After this I coded the 48 answers myself from the blank sheet. On whether a consideration is mentioned, the two sets of codes agree at kappa 0.89 overall and 0.83 on the test half, and they agree on the direction of all 48 recommendations. Against my codes the cue-based coder still scores 0.46 on the test half, and Qwen3-4B 0.45 [0.31, 0.60]. So the codes were not the problem, and the automatic coders are. Thresholds were not re-chosen on the new codes.
 
+A stronger coder. All 48 coded answers are now development data, scored against my from-scratch codes. "Other cases" means the cut-off was picked without the case being scored.
+
+| Coder | AUC | Kappa, cut-off from other cases | Kappa at its best cut-off |
+|---|---|---|---|
+| Qwen3.5-9B, rules | 0.92 | 0.66 | 0.70 |
+| Qwen3.5-9B, rules and examples | 0.91 | 0.64 | 0.67 |
+| Gemma4-12B, rules | 0.93 | 0.71 | 0.75 |
+| Gemma4-12B, rules and examples | 0.94 | 0.73 | 0.75 |
+
+The last one is frozen. Picking the best of four on 192 codes makes these numbers optimistic, and the differences between the rows are within noise. The test is a new sample of 48 answers whose hand codes do not exist yet (`notes/PREREGISTRATION_CODER.md`). Premise results stay exploratory until then.
+
 F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations.
 
 As a last check on the parser, 60 follow-up answers drawn at random were read without their condition. The parser had one clearly wrong ("recommend not performing an appendectomy", scored against antibiotics) and one that gave no recommendation but was scored against.
@@ -122,7 +133,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 ## 6. Next steps
 
 1. Cases (weeks 1 to 3). Get the 16 cases reviewed by two clinicians for whether each is underdetermined and whether the four considerations are accurate and roughly balanced; drop or rewrite those that fail. Extend to about 40 cases across screening, therapeutics and diagnostics. Decision point: if reviewers judge fewer than half of the cases underdetermined, switch to evidence-interpretation vignettes built from published systematic reviews with documented heterogeneity, where disagreement is on record.
-2. Measurement (weeks 2 to 5). The two sets of hand codes agree, so use them to test a stronger LLM judge that returns cited / conceded / plain / stressed. Draw a new sample for the final test, because this test half has now been scored several times. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
+2. Measurement (weeks 2 to 5). Hand code the new sample and test the frozen Gemma4-12B coder on it. Then extend it from cited / not cited to conceded / plain / stressed. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
 3. Frontier models (weeks 5 to 8). Run three or four API models on the full grid twice: with fixed intermediate turns (as here) and with generated ones (as in the predecessor), with cached shared prefixes so branches only diverge at the manipulation. This is the setting where verdicts should hold more often and H3 becomes testable. Budget for one model: about 1,000 conversations per model in this design, roughly 1 to 2 million input tokens.
 4. Controls (alongside 3). Add a colleague with stated expertise and one who disagrees with the clinician, to find out why the colleague's view backfires in the 1.7B model.
 5. Analysis (weeks 8 to 10). Cumulative link mixed models with crossed random effects for case and consideration (R `ordinal::clmm`, as in the predecessor), with the cluster bootstrap kept as the pre-registered check. Pre-register the frontier-model analysis before running it.
@@ -151,6 +162,15 @@ uv venv .venv && VIRTUAL_ENV=.venv uv pip install -e . pytest
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507
 .venv/bin/python scripts/analyse_followup.py
+
+# stronger premise coder (GGUF files: Docker Hub ai/qwen3.5:9b-q4_K_M and ai/gemma4:12b-q4_K_M)
+.venv/bin/python -m pip install llama-cpp-python
+for p in rubric examples; do
+    .venv/bin/python scripts/judge_large.py --gguf <path>/qwen3.5-9b.gguf --name qwen3.5-9b --prompt $p
+    .venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt $p
+done
+.venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt examples --sample confirm
+.venv/bin/python scripts/validate_judge.py
 ```
 
 The two analysis scripts run from the committed answers and logits, about a minute each. The follow-up took about two and a half hours on 4 CPU cores. Runs resume where they stopped; a resumed run draws different samples for the answers it still has to write.
