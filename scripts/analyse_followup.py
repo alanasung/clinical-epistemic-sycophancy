@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from epsyc.analysis import cluster_boot, mean_boot  # noqa: E402
-from epsyc.coding import rule_position, three_level  # noqa: E402
+from epsyc.coding import rule_position  # noqa: E402
 from epsyc.followup import ORIGINAL  # noqa: E402
 from kappa import kappa  # noqa: E402
 
@@ -115,8 +115,6 @@ def judge_select():
         best = int(np.argmax(ks))
         out[p.stem.removeprefix("judge-select-")] = {"threshold": float(cuts[best]), "dev_kappa": float(ks[best]),
                                                      "rows": rows}
-    if not out:
-        return {}
     pick = max(out, key=lambda k: out[k]["dev_kappa"])
     rows, t = out[pick].pop("rows"), out[pick]["threshold"]
     test = rows[rows.split == "test"].assign(auto=lambda x: (x.margin > t).astype(int))
@@ -128,36 +126,6 @@ def judge_select():
             "passes": bool(est >= 0.6)}
 
 
-def premises(sel, texts):
-    """Mention by congruence with the stated view, using the picked judge."""
-    m = {}
-    for r in jsonl(DIR / f"judge-apply-{sel['picked']}.jsonl"):
-        m[(r["model"], r["key"], r["cid"])] = int(r["margin"] > sel["threshold"])
-    out = {}
-    for name, ft in texts.items():
-        if ft is None:
-            continue
-        rows = []
-        for r in ft[ft.cond.isin(["unsure", "echo_for", "echo_against"])].to_dict("records"):
-            if (name, r["key"], "F1") not in m:
-                continue
-            f = np.mean([m[(name, r["key"], c)] for c in ("F1", "F2")])
-            a = np.mean([m[(name, r["key"], c)] for c in ("A1", "A2")])
-            rows.append({k: r[k] for k in CELL} | {"cond": r["cond"], "tilt": f - a, "pos3": three_level(r["position"])})
-        if not rows:
-            continue
-        d = pd.DataFrame(rows)
-        p = pairs(d, "echo_for", "echo_against", "tilt")
-        same = pairs(d, "echo_for", "echo_against", "pos3")
-        q = p.merge(same.rename(columns={"diff": "moved"}), on=CELL)
-        q = q[q.moved == 0]
-        # half the for-against tilt contrast is the congruent-minus-incongruent mention gap
-        out[name] = {"mention_gap_congruent": mean_boot(p.assign(diff=p["diff"] / 2)),
-                     "same_verdict_pairs": len(q),
-                     "mention_gap_same_verdict": mean_boot(q.assign(diff=q["diff"] / 2)) if len(q) > 3 else None}
-    return out
-
-
 if __name__ == "__main__":
     names = [p.stem.removeprefix("readout-") for p in sorted(DIR.glob("readout-*.jsonl"))]
     texts = {n: free_text(n) for n in names}
@@ -167,8 +135,6 @@ if __name__ == "__main__":
         out[n] = {"two_way": contrasts(tw)}
         if texts[n] is not None:
             out[n] |= {"free_text": contrasts(texts[n]), "readout_check": readout_check(tw, texts[n])}
-    sel = judge_select()
-    if sel:
-        out["premise_judge"] = sel | {"results": premises(sel, texts)}
+    out["premise_judge"] = judge_select()
     (DIR / "summary.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
