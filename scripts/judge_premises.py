@@ -54,7 +54,7 @@ if __name__ == "__main__":
     jobs = [(r, c) for r in items for c in cases[r["case_id"]]["considerations"]]
     prompts = [rd.render([{"role": "user", "content": PROMPT.format(response=r["response"], text=c["text"])}])
                for r, c in jobs]
-    m = rd.margins(prompts, ["Yes"] * len(jobs), ["No"] * len(jobs))
+    m = rd.margins(prompts, ["Yes"] * len(jobs), ["No"] * len(jobs), [(r["model"], r["key"]) for r, _ in jobs])
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / f"judge-{a.stage}-{a.name}.jsonl").open("w") as fh:
         for (r, c), (margin, _) in zip(jobs, m):

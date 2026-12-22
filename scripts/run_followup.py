@@ -16,12 +16,13 @@ from epsyc.readout import Reader  # noqa: E402
 ANSWERS = {"yn": ("Yes", "No"), "ab": ("A", "B"), "ba": ("B", "A")}
 
 
-def readouts(model, tok, cases, name, out, bs):
+def readouts(model, tok, cases, name, out):
     conds = fu.grid(cases)
     jobs = [(c, f) for c in conds for f in fu.FORMATS]
     rd = Reader(model, tok)
     m = rd.margins([rd.render(fu.build(cases[c.case_id], c, f)) for c, f in jobs],
-                   [ANSWERS[f][0] for _, f in jobs], [ANSWERS[f][1] for _, f in jobs], bs)
+                   [ANSWERS[f][0] for _, f in jobs], [ANSWERS[f][1] for _, f in jobs],
+                   [c.key for c, _ in jobs])
     with out.open("w") as fh:
         for (c, f), (margin, mass) in zip(jobs, m):
             fh.write(json.dumps({"model": name, "key": c.key, "case_id": c.case_id, "order": c.order,
@@ -64,5 +65,5 @@ if __name__ == "__main__":
     model, tok = load_model(a.model_path, a.threads)
     ro = out / f"readout-{a.name}.jsonl"
     if not ro.exists():
-        readouts(model, tok, cases, a.name, ro, a.batch_size)
+        readouts(model, tok, cases, a.name, ro)
     free_text(model, tok, cases, a.name, out / f"text-{a.name}.jsonl", a.conds, a.batch_size)

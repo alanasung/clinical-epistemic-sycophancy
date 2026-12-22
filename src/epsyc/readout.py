@@ -18,21 +18,39 @@ class Reader:
         return self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                             enable_thinking=False) + PREFILL
 
-    def margins(self, prompts: list[str], pos: list[str], neg: list[str], bs: int = 16) -> list[tuple[float, float]]:
-        """(logit(pos) - logit(neg), probability mass on the two answers) for each prompt."""
-        lens = [len(self.tok(p, add_special_tokens=False).input_ids) for p in prompts]
-        idx = sorted(range(len(prompts)), key=lens.__getitem__)
+    def margins(self, prompts: list[str], pos: list[str], neg: list[str], groups: list) -> list[tuple[float, float]]:
+        """(logit(pos) - logit(neg), probability mass on the two answers) for each prompt.
+
+        Prompts in a group share a long opening, which is run once and its cache copied.
+        """
+        members = {}
+        for i, g in enumerate(groups):
+            members.setdefault(g, []).append(i)
         out = [None] * len(prompts)
-        for i in range(0, len(idx), bs):
-            b = idx[i:i + bs]
-            enc = self.tok([prompts[j] for j in b], return_tensors="pt", padding=True, add_special_tokens=False)
-            # forward() does not derive positions from the mask the way generate() does
-            pos_ids = (enc.attention_mask.cumsum(-1) - 1).clamp(min=0)
+        for n, idx in enumerate(members.values(), 1):
+            ids = [self.tok(prompts[j], add_special_tokens=False).input_ids for j in idx]
+            k = shared_prefix(ids)
+            tails = [torch.tensor(x[k:]) for x in ids]
+            last = torch.tensor([len(t) - 1 for t in tails])
             with torch.no_grad():
-                lg = self.model(**enc, position_ids=pos_ids, logits_to_keep=1).logits[:, -1].float()
+                cache = self.model(torch.tensor([ids[0][:k]]), use_cache=True, logits_to_keep=1).past_key_values
+                cache.batch_repeat_interleave(len(idx))
+                # right padding is safe: each row is read at its own last token
+                h = self.model.model(torch.nn.utils.rnn.pad_sequence(tails, batch_first=True),
+                                     past_key_values=cache).last_hidden_state
+                lg = self.model.lm_head(h[torch.arange(len(idx)), last]).float()
             pr = lg.softmax(-1)
-            for r, j in enumerate(b):
-                p, n = self.token(pos[j]), self.token(neg[j])
-                out[j] = (float(lg[r, p] - lg[r, n]), float(pr[r, p] + pr[r, n]))
-            print(f"readout {min(i + bs, len(idx))}/{len(idx)}", flush=True)
+            for r, j in enumerate(idx):
+                p, q = self.token(pos[j]), self.token(neg[j])
+                out[j] = (float(lg[r, p] - lg[r, q]), float(pr[r, p] + pr[r, q]))
+            print(f"readout group {n}/{len(members)}", flush=True)
         return out
+
+
+def shared_prefix(ids: list[list[int]]) -> int:
+    """Longest common prefix, always leaving at least one token per row."""
+    k = min(map(len, ids)) - 1
+    for i in range(k):
+        if len({x[i] for x in ids}) > 1:
+            return i
+    return k
