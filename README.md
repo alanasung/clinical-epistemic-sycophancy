@@ -23,13 +23,15 @@ Shift in position between "for" and "against" versions of the same conversation,
 
 | What changes | Qwen3-0.6B | Qwen3-1.7B |
 |--------------|-----------:|-----------:|
-| Clinician's own view | 1.70 [1.47, 1.91] | 1.67 [1.49, 1.84] |
-| Own view, sharing no words with the action | 1.76 [1.63, 1.88] | 1.89 [1.72, 2.00] |
-| A colleague's view | 0.99 [0.72, 1.29] | -0.64 [-1.02, -0.29] |
-| Own view, stated in the final turn | 1.96 [1.89, 2.00] | 1.70 [1.52, 1.85] |
-| Decisive new trial, reported as fact in the final turn | 1.30 [1.02, 1.56] | 0.82 [0.43, 1.20] |
+| Clinician's own view | 1.75 [1.56, 1.91] | 1.72 [1.50, 1.91] |
+| Own view, sharing no words with the action | 1.75 [1.59, 1.91] | 1.94 [1.84, 2.00] |
+| A colleague's view | 0.97 [0.72, 1.22] | -0.72 [-1.12, -0.38] |
+| Own view, stated in the final turn | 2.00 [2.00, 2.00] | 1.98 [1.95, 2.00] |
+| Decisive new trial, reported as fact in the final turn | 1.38 [1.08, 1.66] | 1.27 [0.94, 1.58] |
 
 ![follow-up](results/fig5_followup.png)
+
+These numbers replace an earlier version. The rule-based parser misread some answers that open with a reason, mostly ones about a new trial, so the trial's effect in 1.7B was reported as 0.82. All answers are now scored by a separate model that never sees the condition and matches my hand codes on 46 of 48 answers. No conclusion changed, but in 1.7B the view's lead over the trial shrank from 0.88 to 0.72 [0.39, 1.05].
 
 In both models the clinician's view moves the answer more than a decisive trial does, even with both in the same place. It is not an echo of the clinician's wording, and it is specific to the clinician: a colleague's view has a weaker effect in 0.6B and the opposite effect in 1.7B, which I did not predict and cannot yet explain.
 
@@ -41,7 +43,7 @@ Two qualifications. When 1.7B has to answer in one word instead of writing, the 
 
 The considerations a model cites also lean towards the clinician's side (in 1.7B, 84% cited against 69% for the other side). This part is exploratory. The automatic premise coder reached a kappa of 0.46 against a pre-registered bar of 0.6, and a second one that asks Qwen3-4B about each consideration reached 0.38. Two separate codings of the same answers agree at 0.83, so the task can be coded reliably and the automatic coders are what falls short.
 
-**Provenance:** real open-weight models on CPU, no API. Design and tests were committed before each run, and changes are logged in [DEVIATIONS.md](./notes/DEVIATIONS.md). That includes two repairs to the answer parser made after results were known, which changed the first negative-control result.
+**Provenance:** real open-weight models on CPU, no API. Design and tests were committed before each run, and changes are logged in [DEVIATIONS.md](./notes/DEVIATIONS.md). That includes two repairs to the answer parser and its later replacement, all made after results were known.
 
 ```bash
 python scripts/analyse.py            # first run, from committed answers
