@@ -66,19 +66,23 @@ def f6(w):
             "tilt_shift": boot(kept, tilt_shift)}
 
 
-def coder_error(sample, codes, key):
+def coder_error(auto, codes, key):
     """Citing the clinician's side minus the other side, by hand and by the coder, on stated-view answers."""
     hand, k = table(codes), table(key)
-    auto = margins(f"{sample}-{FROZEN['coder']}")
     rows = []
     for i, r in k.items():
-        case, *_, view, _, _ = r["key"].split("|")
-        if view in ("explicit_for", "explicit_against"):
+        case, _, _, view = r["key"].split("|")[:4]
+        if view in ("explicit_for", "explicit_against", "echo_for", "echo_against"):
             for p in PIDS:
-                own_side = (p[0] == "F") == (view == "explicit_for")
+                own_side = (p[0] == "F") == view.endswith("_for")
                 rows.append({"case_id": case, "sign": 1 if own_side else -1, "hand": int(hand[i][f"{p}_mention"]),
                              "auto": int(auto[i][p] > FROZEN["threshold"])})
     return pd.DataFrame(rows)
+
+
+def error_summary(e):
+    return {"n_codes": len(e), "hand": boot(e, gap("hand")), "coder": boot(e, gap("auto")),
+            "coder_minus_hand": boot(e, lambda x: gap("auto")(x) - gap("hand")(x))}
 
 
 def gap(col):
@@ -96,9 +100,10 @@ if __name__ == "__main__":
             w = cells(cited(df, scores, cut))
             assert len(w) == 64 and w.notna().all().all()
             out["models"][m][str(cut)] = {"H2": h2(w), "F6": f6(w)}
-    e = pd.concat([coder_error("dev", "second_coder_codes.csv", "sample_key.csv"),
-                   coder_error("confirm", "confirm_codes.csv", "confirm_key.csv")])
-    out["hand_coded_answers"] = {"n_codes": len(e), "hand": boot(e, gap("hand")), "coder": boot(e, gap("auto")),
-                                 "coder_minus_hand": boot(e, lambda x: gap("auto")(x) - gap("hand")(x))}
+    dev, confirm = (margins(f"{s}-{FROZEN['coder']}") for s in ("dev", "confirm"))
+    out["hand_coded_answers"] = error_summary(pd.concat([coder_error(dev, "second_coder_codes.csv", "sample_key.csv"),
+                                                         coder_error(confirm, "confirm_codes.csv", "confirm_key.csv")]))
+    big = {i: scores[f"{r['model']}|{r['key']}"] for i, r in table("confirm_4b_key.csv").items()}
+    out["hand_coded_answers_4b"] = error_summary(coder_error(big, "confirm_4b_codes.csv", "confirm_4b_key.csv"))
     (ROOT / "results" / "judge" / "premises.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))
