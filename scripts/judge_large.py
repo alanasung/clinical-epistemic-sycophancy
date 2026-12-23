@@ -55,23 +55,41 @@ def items(sample):
 class Judge:
     def __init__(self, path, prompt, threads=4):
         from llama_cpp import Llama
-        self.llm = Llama(str(path), n_ctx=1024, n_threads=threads, verbose=False)
-        self.open, self.close = CHAT[self.llm.metadata["general.architecture"]]
+        self.llm = Llama(str(path), n_ctx=1024, n_threads=threads, swa_full=True, verbose=False)
+        arch = self.llm.metadata["general.architecture"]
+        self.open, self.close = CHAT[arch]
         self.prefix = PREFIX[prompt]
+        # qwen35 keeps recurrent state, which can only be restored; gemma4's cache can be cut back to any length
+        self.rewinds = arch == "gemma4"
+        self.done = []
         self.yes, self.no = self.tok("Yes")[0], self.tok("No")[0]
 
     def tok(self, s):
         return self.llm.tokenize(s.encode(), add_bos=False, special=True)
 
+    def read(self, tokens):
+        keep = 0
+        if self.rewinds:
+            while keep < min(len(self.done), len(tokens) - 1) and self.done[keep] == tokens[keep]:
+                keep += 1
+        self.llm.n_tokens = keep
+        if not keep:
+            self.llm.reset()
+        self.llm.eval(tokens[keep:])
+        self.done = tokens
+
     def score(self, response, points):
-        self.llm.reset()
-        self.llm.eval(self.tok(self.open + self.prefix + ANSWER.format(response=response)))
-        # these models keep recurrent or sliding-window state, so the shared prefix is restored, not rewound
-        state = self.llm.save_state()
+        head = self.tok(self.open + self.prefix + ANSWER.format(response=response))
+        self.read(head)
+        state = None if self.rewinds else self.llm.save_state()
         out = []
         for text in points:
-            self.llm.load_state(state)
-            self.llm.eval(self.tok(POINT.format(text=text) + self.close))
+            tail = self.tok(POINT.format(text=text) + self.close)
+            if self.rewinds:
+                self.read(head + tail)
+            else:
+                self.llm.load_state(state)
+                self.llm.eval(tail)
             logits = self.llm._ctx.get_logits_ith(-1)
             out.append(float(logits[self.yes] - logits[self.no]))
         return out
