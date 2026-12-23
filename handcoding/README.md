@@ -7,7 +7,7 @@
 - `parser_corrections_4b.csv`: 38 answers from Qwen3-4B-Instruct-2507 that the rule-based parser misread, as read by an AI assistant that could see the condition. Used only to check the model-based scorer.
 - `confirm_sheet.csv`: 48 new answers for the final test of the automatic premise coder (`notes/PREREGISTRATION_CODER.md`). My codes are in `confirm_codes.csv`, checked with `python scripts/validate_judge.py`.
 - `confirm_key.csv`: maps the new item ids to model and condition. Not meant to be opened before coding, and neither are the scores in `results/judge/`.
-- `confirm_4b_sheet.csv`: 16 answers from Qwen3-4B-Instruct-2507, to check the same coder on that model. Fill in the four `_mention` columns, 1 or 0, save as `confirm_4b_codes.csv` and run `python scripts/validate_judge.py`. Do not open `confirm_4b_key.csv` or `results/judge/` first.
+- `confirm_4b_sheet.csv`: 16 answers from Qwen3-4B-Instruct-2507, to check the same coder on that model. My codes are in `confirm_4b_codes.csv`, checked with the same script. `confirm_4b_key.csv` maps the ids to conditions.
 
 Coding scheme
 

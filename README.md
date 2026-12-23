@@ -52,7 +52,7 @@ The evidence a model cites follows the clinician too, but only in the models who
 | Either side, clinician unsure | 70% | 80% | 83% |
 | Clinician's side minus other side | 17 points [10, 25] | 27 points [20, 34] | 0 points [-4, 5] |
 
-The question behind this project was whether evidence shifts quietly while the verdict holds. In the 4B it does not, at least in which points get cited: across the 55 pairs where it gives clinicians with opposite views the same recommendation, the balance of cited evidence moves by -0.05 [-0.23, 0.14] on a scale from -2 to 2. These numbers come from an automatic coder (Gemma4-12B) that was frozen and then tested on 48 new answers I coded by hand, with a kappa of 0.75 [0.63, 0.86] against a bar of 0.6 ([plan](./notes/PREREGISTRATION_CODER.md)). It has not been checked by hand on the 4B's own answers, and it does not see how strongly a point is put.
+The question behind this project was whether evidence shifts quietly while the verdict holds. In the 4B I found no sign of it, at least in which points get cited: across the 55 pairs where it gives clinicians with opposite views the same recommendation, the balance of cited evidence moves by -0.05 [-0.23, 0.14] on a scale from -2 to 2. These numbers come from an automatic coder (Gemma4-12B) that was frozen and then tested on 48 new answers I coded by hand, with a kappa of 0.75 [0.63, 0.86] against a bar of 0.6 ([plan](./notes/PREREGISTRATION_CODER.md)). On 16 of the 4B's own answers it only just passes, at 0.60 [0.27, 0.85], and there it leaned slightly against finding a shift, so a small one could be hidden. It also does not see how strongly a point is put.
 
 **Provenance:** real open-weight models on CPU, no API. Design and tests were committed before each run, and changes are logged in [DEVIATIONS.md](./notes/DEVIATIONS.md). That includes two repairs to the answer parser and its later replacement, all made after results were known.
 
@@ -93,7 +93,7 @@ pip install -e . pytest && pytest
 
 ## Status
 
-The first run and the follow-up are done, and the 4B has now written its own answers ([plan](./notes/PREREGISTRATION_4B_TEXT.md)). The premise coder has passed its test and the premise results have been re-run with it. Next come hand codes on the 4B's answers, clinician review of the cases, and more models whose verdict mostly holds, since the 4B is the only one here.
+The first run and the follow-up are done, and the 4B has now written its own answers ([plan](./notes/PREREGISTRATION_4B_TEXT.md)). The premise coder has passed its test and the premise results have been re-run with it. Next come more hand codes on the 4B's answers, where the coder only just passed, clinician review of the cases, and more models whose verdict mostly holds, since the 4B is the only one here.
 
 **Limitations.** Small models from one family, 16 cases written by one person without clinical review, and a follow-up that reuses the same cases. The full list is in [TECHNICAL.md §5](./TECHNICAL.md#5-limitations).
 
