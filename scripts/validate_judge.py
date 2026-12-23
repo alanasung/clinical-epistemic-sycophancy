@@ -83,5 +83,10 @@ if __name__ == "__main__":
         hand, score, case = paired(table("confirm_codes.csv"), margins(f"confirm-{FROZEN['coder']}"), table("confirm_key.csv"))
         out["confirm"] = agreement(hand, score, case, FROZEN["threshold"])
         out["confirm"]["passes"] = out["confirm"]["kappa"] >= BAR
+    if (ROOT / "handcoding" / "confirm_4b_codes.csv").exists():
+        key, full = table("confirm_4b_key.csv"), margins(f"full-{FROZEN['coder']}")
+        scores = {i: full[f"{r['model']}|{r['key']}"] for i, r in key.items()}
+        out["confirm_4b"] = agreement(*paired(table("confirm_4b_codes.csv"), scores, key), FROZEN["threshold"])
+        out["confirm_4b"]["passes"] = out["confirm_4b"]["kappa"] >= BAR
     (ROOT / "results" / "judge" / "validation.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))

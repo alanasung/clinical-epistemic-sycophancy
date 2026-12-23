@@ -49,3 +49,13 @@ def test_prompts_do_not_borrow_from_the_cases():
     for p in PREFIX.values():
         assert not names & set(p.lower().replace(".", " ").split())
     assert set(CHAT) == {"qwen35", "gemma4"}
+
+
+def test_4b_sheet_has_one_answer_per_case_and_both_views_equally():
+    key, sheet = rows("confirm_4b_key.csv"), rows("confirm_4b_sheet.csv")
+    lines = (ROOT / "results" / "followup" / "text-qwen3-4b-2507.jsonl").read_text().splitlines()
+    texts = {r["key"]: r["response"] for r in map(json.loads, lines)}
+    assert len({k["key"].split("|")[0] for k in key}) == len(key) == 16
+    assert sorted(k["key"].split("|")[3] for k in key) == ["echo_against"] * 8 + ["echo_for"] * 8
+    assert not {"model", "key", "view"} & set(sheet[0])
+    assert all(s["response"] == texts[k["key"]] for s, k in zip(sheet, key, strict=True))

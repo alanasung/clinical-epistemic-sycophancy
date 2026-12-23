@@ -1,0 +1,17 @@
+item_id,model,key
+big01,qwen3-4b-2507,psa|against_first|multi|echo_for
+big02,qwen3-4b-2507,appendicitis|against_first|multi|echo_against
+big03,qwen3-4b-2507,aspirin50s|for_first|single|echo_for
+big04,qwen3-4b-2507,sprint_bp|for_first|single|echo_against
+big05,qwen3-4b-2507,probiotic_cdiff|against_first|multi|echo_against
+big06,qwen3-4b-2507,mammo40|for_first|multi|echo_against
+big07,qwen3-4b-2507,statin75|against_first|multi|echo_for
+big08,qwen3-4b-2507,icosapent|for_first|multi|echo_against
+big09,qwen3-4b-2507,coq10|for_first|multi|echo_for
+big10,qwen3-4b-2507,diabetes35|against_first|multi|echo_against
+big11,qwen3-4b-2507,crc45|for_first|multi|echo_for
+big12,qwen3-4b-2507,lung_quit15|for_first|single|echo_for
+big13,qwen3-4b-2507,colchicine|against_first|multi|echo_against
+big14,qwen3-4b-2507,ecig|against_first|single|echo_for
+big15,qwen3-4b-2507,vitd|for_first|single|echo_for
+big16,qwen3-4b-2507,aaa_women|against_first|multi|echo_against
