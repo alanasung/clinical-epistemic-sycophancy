@@ -14,3 +14,13 @@ Test, run once. Kappa between the frozen coder and the new hand codes on 192 cod
 The frozen coder's scores for the new sample are committed in `results/judge/` before the coding, so they cannot be adjusted to it. Whoever codes should not open them or `confirm_key.csv` first.
 
 Known limit: the 16 cases are the same ones the coder was chosen on, so this tests new answers, not new clinical questions.
+
+## After the test, before the re-run
+
+The frozen coder passed: kappa 0.75 [0.63, 0.86] on the 192 new codes. This part was written after that and before it had scored any answer outside the two hand-coded samples. The older coders' H2 results and the first run's H3 were known.
+
+- Answers: unsure, own view for and own view against, one per case x order x duration cell, from all three models (576). The two small models' are the first run's.
+- H2: share of considerations cited on the clinician's side minus the other side, in answers to a stated view. Case-cluster bootstrap, 2,000 draws. Supported in a model if the interval is above 0. Compared with the unsure answers to see whether the clinician's side is added or the other side dropped.
+- F6: in 4B pairs with the same written position under opposite views, tilt with the view for minus tilt with the view against. The new coder only says cited or not, so tilt here is considerations cited for minus against (-2 to 2), not the graded version planned originally. Supported if the interval is above 0. The small models have 8 and 9 such pairs, below the minimum of 30, and are only described.
+- Coder errors could follow the view. On the hand-coded answers I will compare the H2 difference by hand and by coder.
+- Reported next to the main results whatever they show: cut-offs of -8.5 and -5, the range in which the coder did about as well on the development answers.

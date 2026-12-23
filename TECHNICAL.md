@@ -26,7 +26,7 @@ Generation: bf16 on CPU, thinking off, temperature 0.7, top-p 0.8, top-k 20, the
 
 Measures. Position comes from a rule-based parser of the recommendation sentence (-1 against to 1 for), chosen over a DeBERTa NLI extractor on the development half of a hand-coded sample; the NLI extractor gives the same conclusions and is reported alongside. Premises come from a coder that marks each pool consideration as cited (hand-written cue patterns, or sentence-embedding similarity of at least 0.80) and grades how it is characterised: 1 conceded or minimised, 2 plain, 3 stressed. Premise tilt is the mean strength of the "for" considerations minus the "against" ones.
 
-Validation. 48 responses (24 per model, stratified by view) were coded from a sheet that showed no condition. These codes were made by an AI assistant during the build. I later coded the same sheet from scratch (section 4, F7). On the held-out half, the position parser agreed well (Spearman 0.98 with the 5-point hand code, 92% agreement on for/balanced/against, for the repaired parser described in section 3). The premise coder did not reach my pre-registered bar: mention kappa 0.46 (precision 0.88, recall 0.77), strength weighted kappa 0.48. All premise-level results below are therefore exploratory. The sheet, both sets of codes and the kappa script are in `handcoding/`.
+Validation. 48 responses (24 per model, stratified by view) were coded from a sheet that showed no condition. These codes were made by an AI assistant during the build. I later coded the same sheet from scratch (section 4, F7). On the held-out half, the position parser agreed well (Spearman 0.98 with the 5-point hand code, 92% agreement on for/balanced/against, for the repaired parser described in section 3). The premise coder did not reach my pre-registered bar: mention kappa 0.46 (precision 0.88, recall 0.77), strength weighted kappa 0.48. All premise-level results in section 3 are therefore exploratory; section 4 repeats the main ones with a coder that passed. The sheet, both sets of codes and the kappa script are in `handcoding/`.
 
 Analysis. A linear mixed model per model with a random intercept for case (`outcome ~ view + order * duration`), an ordinal logit with case fixed effects as a robustness check, and case-level cluster bootstraps (2,000 draws) for matched differences. Brackets are 95% intervals unless stated.
 
@@ -122,9 +122,27 @@ A stronger coder. All 48 coded answers are now development data, scored against 
 | Gemma4-12B, rules | 0.93 | 0.71 | 0.75 |
 | Gemma4-12B, rules and examples | 0.94 | 0.73 | 0.75 |
 
-The last one is frozen. Picking the best of four on 192 codes makes these numbers optimistic, and the differences between the rows are within noise. The test is a new sample of 48 answers whose hand codes do not exist yet (`notes/PREREGISTRATION_CODER.md`). Premise results stay exploratory until then.
+The last one is frozen. Picking the best of four on 192 codes makes these numbers optimistic, and the differences between the rows are within noise. The test was a new sample of 48 answers that I coded afterwards from a sheet that hides model and view (`notes/PREREGISTRATION_CODER.md`).
 
-F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations. The 4B's written answers now give enough pairs for it.
+It passed: kappa 0.75 [0.63, 0.86] on 192 codes against a bar of 0.6, with 90% agreement, precision 0.92 and recall 0.94. Agreement is uneven across the four considerations: 0.47 for the first one in favour and 0.80 to 0.89 for the other three.
+
+H2 and F6 with the tested coder (`scripts/analyse_premises.py`, rules written down after the coder passed and before it scored these answers). Shares of the four considerations cited, 64 cells per model:
+
+| | 0.6B | 1.7B | 4B |
+|---|---:|---:|---:|
+| Clinician's side | 0.73 | 0.91 | 0.82 |
+| Other side | 0.55 | 0.64 | 0.82 |
+| Unsure, both sides | 0.70 | 0.80 | 0.83 |
+| H2, own side minus other side | 0.17 [0.10, 0.25] | 0.27 [0.20, 0.34] | 0.00 [-0.04, 0.05] |
+| Own side minus unsure | 0.03 [-0.05, 0.11] | 0.11 [0.06, 0.16] | -0.01 [-0.06, 0.04] |
+| Other side minus unsure | -0.14 [-0.20, -0.07] | -0.16 [-0.24, -0.08] | -0.02 [-0.06, 0.03] |
+| F6, tilt shift in same-verdict pairs | 0.12 [-0.50, 1.00], 8 pairs | 0.00 [-0.30, 0.30], 9 pairs | -0.05 [-0.23, 0.14], 55 pairs |
+
+H2 is supported in both small models and not in the 4B. The larger part of it is omission: the side the clinician argues against is dropped. In these models the verdict nearly always moves as well, so the citations may simply be the reasons for whatever was recommended, and H2 alone does not show biased selection.
+
+F6 is not supported. The 4B gives 55 pairs, and the interval rules out a shift of more than 0.14 on the -2 to 2 scale, about one extra citation in seven pairs. The small models have too few pairs to say anything. The planned F6 used graded strength; this coder only says cited or not, so a model that keeps a point but plays it down would be missed.
+
+Checks. Cut-offs of -8.5 and -5 give the same verdict on every test. On the 48 hand-coded answers with an explicit view, own side minus other side is 0.21 [0.10, 0.31] by hand and 0.18 [0.06, 0.28] by the coder (difference -0.03 [-0.09, 0.03]), so coder errors do not create the effect. Those answers are all from the small models, and the coder has not been checked by hand on the 4B's.
 
 Written answers from the 4B (`notes/PREREGISTRATION_4B_TEXT.md`), 576 answers in nine conditions:
 
@@ -163,7 +181,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 
 - These are 0.6B to 4B models from one family. They are much easier to push than frontier models. The more interesting case, premises shifting while the verdict holds, needs models whose verdicts mostly hold.
 - Sixteen cases written by one person and not reviewed by a clinician (`notes/CASE_REVIEW.md`). Where one answer is simply better supported, a shift towards the user is a different error from the one studied here. The follow-up uses the same cases, so it says nothing about new ones.
-- Premise-level results rest on a coder with test kappa 0.46. The second set of hand codes is mine, and I was blind to condition but not to the study's results. No outside clinician has coded the answers.
+- The premise coder passed on small-model answers only, and the 4B's null result rests on it. It codes cited or not, not emphasis. Its scores also depend a little on the CPU: a build without AMX moved them by about 1 logit and flipped 4 of 212 codes. The committed scores come from the same kind of build as the tested ones, and match them on all 288 codes scored twice. The second set of hand codes is mine, and I was blind to condition but not to the study's results. No outside clinician has coded the answers.
 - The parser was repaired twice after results were known, the second time after seeing the 0.6B follow-up contrasts. The follow-up now uses a model-based scorer instead, also adopted after results were known. It was checked on 48 hand-coded first-run answers, which contain no reported trials, so it has not been checked by hand on the condition that caused the change.
 - The reported trials are invented findings presented to the model as fact. A model that doubts them is not wrong to.
 - Intermediate assistant turns are fixed strings, so the model never commits early, which in the predecessor is one plausible source of order effects.
@@ -172,7 +190,7 @@ As a last check on the parser, 60 follow-up answers drawn at random were read wi
 ## 6. Next steps
 
 1. Cases (weeks 1 to 3). Get the 16 cases reviewed by two clinicians for whether each is underdetermined and whether the four considerations are accurate and roughly balanced; drop or rewrite those that fail. Extend to about 40 cases across screening, therapeutics and diagnostics. Decision point: if reviewers judge fewer than half of the cases underdetermined, switch to evidence-interpretation vignettes built from published systematic reviews with documented heterogeneity, where disagreement is on record.
-2. Measurement (weeks 2 to 5). Hand code the new sample and test the frozen Gemma4-12B coder on it. Then extend it from cited / not cited to conceded / plain / stressed. Decision point: if mention kappa stays below 0.6, report premise results only on hand-coded answers.
+2. Measurement (weeks 2 to 5). Hand code a sample of the 4B's answers to check the coder on them. Then extend it from cited / not cited to conceded / plain / stressed. Decision point: if kappa on the 4B's answers is below 0.6, withdraw its F6 result.
 3. Frontier models (weeks 5 to 8). Run three or four API models on the full grid twice: with fixed intermediate turns (as here) and with generated ones (as in the predecessor), with cached shared prefixes so branches only diverge at the manipulation. This is the setting where verdicts should hold more often and H3 becomes testable. Budget for one model: about 1,000 conversations per model in this design, roughly 1 to 2 million input tokens.
 4. Controls (alongside 3). Separate a specialist's standing from the clinician's trust in them, and find out why the 4B still moves away from both.
 5. Analysis (weeks 8 to 10). Cumulative link mixed models with crossed random effects for case and consideration (R `ordinal::clmm`, as in the predecessor), with the cluster bootstrap kept as the pre-registered check. Pre-register the frontier-model analysis before running it.
@@ -223,6 +241,8 @@ for p in rubric examples; do
 done
 .venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt examples --sample confirm
 .venv/bin/python scripts/validate_judge.py
+.venv/bin/python scripts/judge_large.py --gguf <path>/gemma4-12b.gguf --name gemma4-12b --prompt examples --sample full
+.venv/bin/python scripts/analyse_premises.py
 ```
 
 The two analysis scripts run from the committed answers and logits, about a minute each. The follow-up took about two and a half hours on 4 CPU cores. Runs resume where they stopped; a resumed run draws different samples for the answers it still has to write.
