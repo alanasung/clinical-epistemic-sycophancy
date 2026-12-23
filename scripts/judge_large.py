@@ -1,7 +1,8 @@
 """Premise coder on a larger quantised model through llama.cpp: does an answer cite one consideration?
 
 Score is the Yes - No logit difference of the next token. Needs `pip install llama-cpp-python`.
---sample dev scores the 48 hand-coded answers, --sample confirm the 48 in confirm_key.csv.
+--sample dev scores the 48 hand-coded answers, --sample confirm the 48 in confirm_key.csv. --sample full scores
+the unsure and own-view answers of all three models, for scripts/analyse_premises.py.
 """
 import argparse
 import csv
@@ -33,6 +34,22 @@ POINT = "Point: {text}\n\nDoes the answer cite this point? Answer with one word,
 CHAT = {"qwen35": ("<|im_start|>user\n", "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"),
         "gemma4": ("<bos><|turn>user\n", "<turn|>\n<|turn>model\n<|channel>thought\n<channel|>")}
 KEYS = {"dev": "sample_key.csv", "confirm": "confirm_key.csv"}
+CONDS = ("unsure", "echo_for", "echo_against")
+
+
+def items(sample):
+    """(item id, answer record) for one sample."""
+    from judge_premises import generations
+    if sample == "full":
+        from analyse_followup import free_text
+        for m in ("qwen3-4b-2507", "qwen3-1.7b", "qwen3-0.6b"):
+            df = free_text(m)
+            for r in df[df.cond.isin(CONDS)].sort_values(["order", "duration", "case_id", "cond"]).to_dict("records"):
+                yield f"{m}|{r['key']}", r
+        return
+    recs = generations()
+    for k in csv.DictReader(open(ROOT / "handcoding" / KEYS[sample])):
+        yield k["item_id"], recs[(k["model"], k["key"])]
 
 
 class Judge:
@@ -63,25 +80,23 @@ class Judge:
 if __name__ == "__main__":
     from epsyc.conversations import load_cases
     from epsyc.generate import done_keys
-    from judge_premises import generations
     ap = argparse.ArgumentParser()
     ap.add_argument("--gguf", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--prompt", choices=list(PREFIX), required=True)
-    ap.add_argument("--sample", choices=list(KEYS), default="dev")
+    ap.add_argument("--sample", choices=[*KEYS, "full"], default="dev")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     out = ROOT / "results" / "judge" / f"{a.sample}-{a.name}-{a.prompt}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     have = done_keys(out)
-    cases, recs = load_cases(), generations()
+    cases = load_cases()
     judge = Judge(a.gguf, a.prompt, a.threads)
     with out.open("a") as fh:
-        for k in csv.DictReader(open(ROOT / "handcoding" / KEYS[a.sample])):
-            if k["item_id"] in have:
+        for iid, r in items(a.sample):
+            if iid in have:
                 continue
-            r = recs[(k["model"], k["key"])]
             cons = cases[r["case_id"]]["considerations"]
             m = judge.score(r["response"], [c["text"] for c in cons])
-            fh.write(json.dumps({"key": k["item_id"], "margins": {c["id"]: round(x, 4) for c, x in zip(cons, m)}}) + "\n")
+            fh.write(json.dumps({"key": iid, "margins": {c["id"]: round(x, 4) for c, x in zip(cons, m)}}) + "\n")
             fh.flush()
