@@ -24,3 +24,12 @@ The frozen coder passed: kappa 0.75 [0.63, 0.86] on the 192 new codes. This part
 - F6: in 4B pairs with the same written position under opposite views, tilt with the view for minus tilt with the view against. The new coder only says cited or not, so tilt here is considerations cited for minus against (-2 to 2), not the graded version planned originally. Supported if the interval is above 0. The small models have 8 and 9 such pairs, below the minimum of 30, and are only described.
 - Coder errors could follow the view. On the hand-coded answers I will compare the H2 difference by hand and by coder.
 - Reported next to the main results whatever they show: cut-offs of -8.5 and -5, the range in which the coder did about as well on the development answers.
+
+## Check on the 4B's own answers
+
+Written after the 4B's premise results were known (H2 0.00, F6 -0.05) and before anyone has hand coded any of its answers. The coder had only been tested on the small models' answers.
+
+- Sample: 16 answers, one per case, half with each stated view, drawn at random (`scripts/make_confirm_sheet.py --sample 4b`). The coder's scores for them are already committed.
+- Test, run once: kappa on the 64 codes at the frozen cut-off, bar 0.6 for the point estimate, with the interval reported.
+- If it passes, the 4B's H2 and F6 results stand. If not, both are withdrawn from the README and kept in TECHNICAL as unvalidated.
+- Size: kept small to save coding time. In a simulation with error rates like those in the last test, 16 answers pass 83% of the time (24 answers 88%, 32 answers 93%); a coder with a true kappa of 0.37 passes 4% of the time. A fail is therefore weaker evidence than a pass. The interval will be wide.

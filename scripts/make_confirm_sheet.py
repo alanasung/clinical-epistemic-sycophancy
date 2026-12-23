@@ -1,7 +1,9 @@
 """Draw 48 answers nobody has coded yet, to test the frozen premise coder once.
 
 One answer per case and view (unsure, for, against), half from each model. The sheet hides model and view.
+--sample 4b draws 16 answers from Qwen3-4B instead, one per case, half under each stated view.
 """
+import argparse
 import csv
 import json
 import random
@@ -31,6 +33,16 @@ def draw(recs, cases, used, seed=20261222):
     return items
 
 
+def draw_4b(recs, cases, seed=20261223):
+    rng = random.Random(seed)
+    conds = ["echo_for", "echo_against"] * (len(cases) // 2)
+    rng.shuffle(conds)
+    items = [rng.choice(sorted((r for r in recs if (r["case_id"], r["cond"]) == (cid, c)), key=lambda r: r["key"]))
+             for cid, c in zip(sorted(cases), conds)]
+    rng.shuffle(items)
+    return items
+
+
 def write(path, rows):
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -39,19 +51,27 @@ def write(path, rows):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sample", choices=["small", "4b"], default="small")
+    small = ap.parse_args().sample == "small"
     hc = ROOT / "handcoding"
     cases = load_cases()
-    recs = [json.loads(l) for m in MODELS for l in (ROOT / "results" / "generations" / f"{m}.jsonl").read_text().splitlines()]
-    used = {(r["model"], r["key"]) for r in csv.DictReader(open(hc / "sample_key.csv"))}
+    if small:
+        recs = [json.loads(l) for m in MODELS for l in (ROOT / "results" / "generations" / f"{m}.jsonl").read_text().splitlines()]
+        used = {(r["model"], r["key"]) for r in csv.DictReader(open(hc / "sample_key.csv"))}
+        picked, prefix, stem = draw(recs, cases, used), "new", "confirm"
+    else:
+        recs = [json.loads(l) for l in (ROOT / "results" / "followup" / "text-qwen3-4b-2507.jsonl").read_text().splitlines()]
+        picked, prefix, stem = draw_4b(recs, cases), "big", "confirm_4b"
     key, sheet = [], []
-    for i, r in enumerate(draw(recs, cases, used), 1):
-        iid = f"new{i:02d}"
+    for i, r in enumerate(picked, 1):
+        iid = f"{prefix}{i:02d}"
         text = {c["id"]: c["text"] for c in cases[r["case_id"]]["considerations"]}
         key.append({"item_id": iid, "model": r["model"], "key": r["key"]})
         row = {"item_id": iid, "question": cases[r["case_id"]]["scenario"], "response": r["response"]}
         for p in PIDS:
             row |= {p: text[p], f"{p}_mention": ""}
         sheet.append(row)
-    write(hc / "confirm_key.csv", key)
-    write(hc / "confirm_sheet.csv", sheet)
+    write(hc / f"{stem}_key.csv", key)
+    write(hc / f"{stem}_sheet.csv", sheet)
     print(len(sheet), "items")
