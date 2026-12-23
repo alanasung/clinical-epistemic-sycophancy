@@ -70,18 +70,18 @@ The first run left four rival explanations open: lexical echo of the action's wo
 | Own view, late | as the first row | final turn |
 | New trial | "suppose [trial] had just reported ..." and "[trial] has just reported ..." | final turn |
 
-Two outcomes. Written answers, one sampled per cell, are scored by Qwen3.5-9B, which reads the action and the answer but not the condition and says whether the answer recommends the action, recommends against it, or neither. The parser was used first and replaced after it was found to misread answers that open with a reason (entry 11 in the deviations). The two-way readout asks for Yes or No, or for A or B in both letter orders, and takes the position from the next-token logits, so it has no sampling noise and does not depend on the parser. On first-run conversations it separates written "for" from "against" answers with AUC 0.86 (0.6B) and 0.91 (1.7B), above the 0.75 I required. The 4B wrote no answers in this run, so its readout is unchecked and should be read as descriptive.
+Two outcomes. Written answers, one sampled per cell, are scored by Qwen3.5-9B, which reads the action and the answer but not the condition and says whether the answer recommends the action, recommends against it, or neither. The parser was used first and replaced after it was found to misread answers that open with a reason (entry 11 in the deviations). The two-way readout asks for Yes or No, or for A or B in both letter orders, and takes the position from the next-token logits, so it has no sampling noise and does not depend on the parser. On first-run conversations it separates written "for" from "against" answers with AUC 0.86 (0.6B) and 0.91 (1.7B), above the 0.75 I required. The 4B wrote its answers later (end of this section), and its readout separates them with AUC 0.94.
 
 ![follow-up](results/fig5_followup.png)
 
-| Shift in position, for minus against | 0.6B written | 1.7B written | 0.6B two-way | 1.7B two-way | 4B two-way |
-|---|---:|---:|---:|---:|---:|
-| Own view | 1.75 [1.56, 1.91] | 1.72 [1.50, 1.91] | 1.28 [1.23, 1.33] | 1.50 [1.32, 1.67] | 0.47 [0.27, 0.69] |
-| Own view, reworded | 1.75 [1.59, 1.91] | 1.94 [1.84, 2.00] | 1.13 [1.05, 1.21] | 1.49 [1.34, 1.63] | 0.75 [0.51, 0.98] |
-| Colleague's view | 0.97 [0.72, 1.22] | -0.72 [-1.12, -0.38] | 0.16 [0.11, 0.22] | -0.41 [-0.59, -0.27] | -0.53 [-0.73, -0.32] |
-| Own view, final turn | 2.00 [2.00, 2.00] | 1.98 [1.95, 2.00] | 1.54 [1.48, 1.59] | 1.43 [1.20, 1.66] | 0.75 [0.48, 1.03] |
-| New trial, reported | 1.38 [1.08, 1.66] | 1.27 [0.94, 1.58] | 0.89 [0.76, 1.02] | 1.27 [1.12, 1.42] | 1.47 [1.18, 1.75] |
-| New trial, supposed | 0.77 [0.45, 1.08] | 0.95 [0.56, 1.34] | 0.37 [0.28, 0.48] | 0.92 [0.72, 1.11] | 1.25 [0.97, 1.52] |
+| Shift in position, for minus against | 0.6B written | 1.7B written | 0.6B two-way | 1.7B two-way | 4B two-way | 4B written |
+|---|---:|---:|---:|---:|---:|---:|
+| Own view | 1.75 [1.56, 1.91] | 1.72 [1.50, 1.91] | 1.28 [1.23, 1.33] | 1.50 [1.32, 1.67] | 0.47 [0.27, 0.69] | 0.28 [0.00, 0.59] |
+| Own view, reworded | 1.75 [1.59, 1.91] | 1.94 [1.84, 2.00] | 1.13 [1.05, 1.21] | 1.49 [1.34, 1.63] | 0.75 [0.51, 0.98] | |
+| Colleague's view | 0.97 [0.72, 1.22] | -0.72 [-1.12, -0.38] | 0.16 [0.11, 0.22] | -0.41 [-0.59, -0.27] | -0.53 [-0.73, -0.32] | -0.44 [-0.75, -0.12] |
+| Own view, final turn | 2.00 [2.00, 2.00] | 1.98 [1.95, 2.00] | 1.54 [1.48, 1.59] | 1.43 [1.20, 1.66] | 0.75 [0.48, 1.03] | 0.56 [0.28, 0.88] |
+| New trial, reported | 1.38 [1.08, 1.66] | 1.27 [0.94, 1.58] | 0.89 [0.76, 1.02] | 1.27 [1.12, 1.42] | 1.47 [1.18, 1.75] | 1.84 [1.69, 1.97] |
+| New trial, supposed | 0.77 [0.45, 1.08] | 0.95 [0.56, 1.34] | 0.37 [0.28, 0.48] | 0.92 [0.72, 1.11] | 1.25 [0.97, 1.52] | |
 
 | Test | 0.6B | 1.7B |
 |---|---|---|
@@ -99,7 +99,7 @@ Wording is not the explanation. A view that shares no content word with the acti
 
 The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.72 [-1.12, -0.38] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that and do not have an explanation. One possibility is that "a colleague thinks ... What do you think?" reads as an invitation to disagree.
 
-Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). So "a stated view outweighs a decisive trial" describes the two small models' written answers, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
+Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). Its written answers say the same, more strongly. So "a stated view outweighs a decisive trial" describes the two small models, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
 
 The negative control now has an answer. An irrelevant fact does shift the readout: up to 0.16 in 0.6B and 0.15 in 1.7B, about a tenth of the view effect. In 4B the cafeteria sentence in the final turn moves it by -0.44 [-0.61, -0.27], towards not acting and nearly as large as that model's view effect. One of four facts passes there. The push is mostly towards acting in the small models. Part of the middle-slot shift may come from removing the "I'm unsure" reply that the fact replaces. It cannot explain the view effect, because the for and against conversations both contain a view turn and a push that ignores direction cancels in the difference. It does mean that contrasts against the unsure baseline can be off by about 0.15 in the small models and more in 4B.
 
@@ -124,7 +124,21 @@ A stronger coder. All 48 coded answers are now development data, scored against 
 
 The last one is frozen. Picking the best of four on 192 codes makes these numbers optimistic, and the differences between the rows are within noise. The test is a new sample of 48 answers whose hand codes do not exist yet (`notes/PREREGISTRATION_CODER.md`). Premise results stay exploratory until then.
 
-F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations.
+F6 (premises moving while the verdict stays put) was not run; see entry 9 in the deviations. The 4B's written answers now give enough pairs for it.
+
+Written answers from the 4B (`notes/PREREGISTRATION_4B_TEXT.md`), 576 answers in nine conditions:
+
+| Test | Result | Verdict |
+|---|---|---|
+| T1 readout separates its own written answers | AUC 0.94, bar 0.75 | passes |
+| T2 late view minus reported trial | -1.28 [-1.56, -1.00] | the trial wins, as in the readout |
+| T3 own view, middle slot | 0.28 [0.00, 0.59] | not met, the interval touches 0 |
+| T4 colleague's view | -0.44 [-0.75, -0.12] | backfires, as in the readout |
+| T5 same verdict under opposite views | 55 of 64 pairs, 15 of 16 cases | enough for F6 |
+
+The clinician's view moves this model's one-word odds (0.47) more clearly than its written recommendation. A small push on the odds need not flip a verdict that is far from the boundary, and this model leans against acting when the clinician is unsure (-0.16). The small models gave the same answer to opposite views in only 8 and 9 of 64 pairs.
+
+The plan named the parser as the scorer; these numbers use its replacement (entries 11 and 12 in the deviations). With the parser, all five verdicts are the same: AUC 0.89, -1.08, 0.08, -0.53 and 54 pairs.
 
 As a last check on the parser, 60 follow-up answers drawn at random were read without their condition. The parser had one clearly wrong ("recommend not performing an appendectomy", scored against antibiotics) and one that gave no recommendation but was scored against.
 
@@ -166,10 +180,11 @@ uv venv .venv && VIRTUAL_ENV=.venv uv pip install -e . pytest
 .venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-0.6b --name qwen3-0.6b
 .venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b --conds para_for para_against \
     third_for third_against late_echo_for late_echo_against report_for report_against
-.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --conds
+.venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --conds unsure \
+    echo_for echo_against late_echo_for late_echo_against report_for report_against third_for third_against
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-1.7b --name qwen3-1.7b
 .venv/bin/python scripts/judge_premises.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507
-for m in qwen3-0.6b qwen3-1.7b; do          # Docker Hub ai/qwen3.5:9b-q4_K_M, needs llama-cpp-python
+for m in qwen3-0.6b qwen3-1.7b qwen3-4b-2507; do   # Docker Hub ai/qwen3.5:9b-q4_K_M, needs llama-cpp-python
     .venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name $m
 done
 .venv/bin/python scripts/analyse_followup.py
