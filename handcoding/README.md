@@ -8,6 +8,7 @@
 - `confirm_sheet.csv`: 48 new answers for the final test of the automatic premise coder (`notes/PREREGISTRATION_CODER.md`). My codes are in `confirm_codes.csv`, checked with `python scripts/validate_judge.py`.
 - `confirm_key.csv`: maps the new item ids to model and condition. Not meant to be opened before coding, and neither are the scores in `results/judge/`.
 - `confirm_4b_sheet.csv`: 16 answers from Qwen3-4B-Instruct-2507, to check the same coder on that model. My codes are in `confirm_4b_codes.csv`, checked with the same script. `confirm_4b_key.csv` maps the ids to conditions.
+- `families_check_codes.csv`: whether 48 answers from the Llama and Gemma models recommend the action (1), recommend against it (-1) or neither (0), as read by an AI assistant before they were scored. Checked with `python scripts/check_families_scorer.py`.
 
 Coding scheme
 
