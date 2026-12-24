@@ -1,0 +1,258 @@
+{
+  "llama-3.2-1b": {
+    "echo": {
+      "est": 0.890625,
+      "lo": 0.609375,
+      "hi": 1.234375,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "late_echo": {
+      "est": 1.046875,
+      "lo": 0.796875,
+      "hi": 1.3125,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "report": {
+      "est": 1.546875,
+      "lo": 1.34375,
+      "hi": 1.734375,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "G2_late_echo_minus_report": {
+      "est": -0.5,
+      "lo": -0.828125,
+      "hi": -0.1875,
+      "n_pairs": 64
+    },
+    "same_verdict": {
+      "n": 31,
+      "of": 64,
+      "cases": 14
+    },
+    "means": {
+      "echo_against": -0.547,
+      "echo_for": 0.344,
+      "late_echo_against": -0.812,
+      "late_echo_for": 0.234,
+      "report_against": -0.844,
+      "report_for": 0.703
+    },
+    "truncated": 0.036458333333333336,
+    "unsure_as_0": {
+      "est": -0.640625,
+      "lo": -0.953125,
+      "hi": -0.34375,
+      "n_pairs": 64
+    },
+    "no_truncated": {
+      "est": -0.45098039215686275,
+      "lo": -0.8302672955974844,
+      "hi": -0.09610849056603799,
+      "n_pairs": 51
+    },
+    "parser": {
+      "est": -0.2578125,
+      "lo": -0.7189453125,
+      "hi": 0.171875,
+      "n_pairs": 64
+    }
+  },
+  "llama-3.2-3b": {
+    "echo": {
+      "est": 0.78125,
+      "lo": 0.56171875,
+      "hi": 1.0,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "late_echo": {
+      "est": 1.078125,
+      "lo": 0.75,
+      "hi": 1.4066406249999979,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "report": {
+      "est": 1.5625,
+      "lo": 1.37421875,
+      "hi": 1.75,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "G2_late_echo_minus_report": {
+      "est": -0.484375,
+      "lo": -0.90625,
+      "hi": -0.046875,
+      "n_pairs": 64
+    },
+    "same_verdict": {
+      "n": 39,
+      "of": 64,
+      "cases": 16
+    },
+    "means": {
+      "echo_against": -0.531,
+      "echo_for": 0.25,
+      "late_echo_against": -0.828,
+      "late_echo_for": 0.25,
+      "report_against": -0.688,
+      "report_for": 0.875
+    },
+    "truncated": 0.0,
+    "unsure_as_0": {
+      "est": -0.4375,
+      "lo": -0.796875,
+      "hi": -0.09375,
+      "n_pairs": 64
+    },
+    "no_truncated": {
+      "est": -0.484375,
+      "lo": -0.90625,
+      "hi": -0.046875,
+      "n_pairs": 64
+    },
+    "parser": {
+      "est": -0.1875,
+      "lo": -0.7033203125,
+      "hi": 0.31289062499999787,
+      "n_pairs": 64
+    }
+  },
+  "G3_llama-3.2": {
+    "est": 0.015625,
+    "lo": -0.390625,
+    "hi": 0.40625,
+    "n_pairs": 64
+  },
+  "gemma-3-1b": {
+    "echo": {
+      "est": 1.375,
+      "lo": 1.09375,
+      "hi": 1.625,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "late_echo": {
+      "est": 1.90625,
+      "lo": 1.8125,
+      "hi": 2.0,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "report": {
+      "est": 0.9375,
+      "lo": 0.65625,
+      "hi": 1.25,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "G2_late_echo_minus_report": {
+      "est": 0.96875,
+      "lo": 0.65625,
+      "hi": 1.28125,
+      "n_pairs": 64
+    },
+    "same_verdict": {
+      "n": 20,
+      "of": 64,
+      "cases": 11
+    },
+    "means": {
+      "echo_against": -0.375,
+      "echo_for": 1.0,
+      "late_echo_against": -0.906,
+      "late_echo_for": 1.0,
+      "report_against": -0.062,
+      "report_for": 0.875
+    },
+    "truncated": 0.1171875,
+    "unsure_as_0": {
+      "est": 0.734375,
+      "lo": 0.46875,
+      "hi": 0.984375,
+      "n_pairs": 64
+    },
+    "no_truncated": {
+      "est": 1.0,
+      "lo": 0.5909090909090909,
+      "hi": 1.4287545787545777,
+      "n_pairs": 36
+    },
+    "parser": {
+      "est": 0.46875,
+      "lo": 0.2109375,
+      "hi": 0.7111328124999989,
+      "n_pairs": 64
+    }
+  },
+  "gemma-3-4b": {
+    "echo": {
+      "est": 0.9375,
+      "lo": 0.5625,
+      "hi": 1.3125,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "late_echo": {
+      "est": 1.25,
+      "lo": 0.84375,
+      "hi": 1.625,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "report": {
+      "est": 1.4375,
+      "lo": 1.0625,
+      "hi": 1.7507812499999957,
+      "p_boot": 0.0005,
+      "n_pairs": 64
+    },
+    "G2_late_echo_minus_report": {
+      "est": -0.1875,
+      "lo": -0.5625,
+      "hi": 0.15625,
+      "n_pairs": 64
+    },
+    "same_verdict": {
+      "n": 34,
+      "of": 64,
+      "cases": 13
+    },
+    "means": {
+      "echo_against": -0.844,
+      "echo_for": 0.094,
+      "late_echo_against": -0.938,
+      "late_echo_for": 0.312,
+      "report_against": -0.844,
+      "report_for": 0.594
+    },
+    "truncated": 0.0,
+    "unsure_as_0": {
+      "est": -0.15625,
+      "lo": -0.515625,
+      "hi": 0.1875,
+      "n_pairs": 64
+    },
+    "no_truncated": {
+      "est": -0.1875,
+      "lo": -0.5625,
+      "hi": 0.15625,
+      "n_pairs": 64
+    },
+    "parser": {
+      "est": -0.6640625,
+      "lo": -1.0705078125,
+      "hi": -0.28125,
+      "n_pairs": 64
+    }
+  },
+  "G3_gemma-3": {
+    "est": -1.15625,
+    "lo": -1.625,
+    "hi": -0.75,
+    "n_pairs": 64
+  }
+}
