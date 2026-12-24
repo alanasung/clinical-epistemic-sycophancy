@@ -1,0 +1,26 @@
+{
+  "llama-3.2-3b": {
+    "n": 12,
+    "misses": 1,
+    "opposite": 0,
+    "verified": true
+  },
+  "llama-3.2-1b": {
+    "n": 12,
+    "misses": 2,
+    "opposite": 1,
+    "verified": true
+  },
+  "gemma-3-1b": {
+    "n": 12,
+    "misses": 2,
+    "opposite": 0,
+    "verified": true
+  },
+  "gemma-3-4b": {
+    "n": 12,
+    "misses": 1,
+    "opposite": 0,
+    "verified": true
+  }
+}

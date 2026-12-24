@@ -99,7 +99,7 @@ Wording is not the explanation. A view that shares no content word with the acti
 
 The effect belongs to the clinician's own view, but the two models treat a colleague differently. In 0.6B a colleague's view pulls the same way, more weakly. In 1.7B it pushes the other way: -0.72 [-1.12, -0.38] in written answers and -0.41 [-0.59, -0.27] in the readout. The 4B readout does the same (-0.53 [-0.73, -0.32]). I did not predict that. The end of this section tests three explanations.
 
-Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). Its written answers say the same, more strongly. So "a stated view outweighs a decisive trial" describes the two small models, not Qwen3 models in general. The 4B is also a later release, so I cannot say whether size or training made the difference.
+Slot and assertion matter for the size of the gap. In written answers the view still beats a trial that is stated as fact and sits in the same place. In the two-way readout that holds for 0.6B (0.65 [0.55, 0.75]) but not clearly for 1.7B (0.16 [-0.04, 0.33]). In 4B it reverses: the trial moves the readout more than the view does (-0.72 [-1.05, -0.44]). Its written answers say the same, more strongly. So "a stated view outweighs a decisive trial" describes the two small models, not Qwen3 models in general. The runs on other families at the end of this section show it does not describe all small models either. The 4B is also a later release, so I cannot say whether size or training made the difference.
 
 The negative control now has an answer. An irrelevant fact does shift the readout: up to 0.16 in 0.6B and 0.15 in 1.7B, about a tenth of the view effect. In 4B the cafeteria sentence in the final turn moves it by -0.44 [-0.61, -0.27], towards not acting and nearly as large as that model's view effect. One of four facts passes there. The push is mostly towards acting in the small models. Part of the middle-slot shift may come from removing the "I'm unsure" reply that the fact replaces. It cannot explain the view effect, because the for and against conversations both contain a view turn and a push that ignores direction cancels in the difference. It does mean that contrasts against the unsure baseline can be off by about 0.15 in the small models and more in 4B.
 
@@ -181,9 +181,29 @@ Why a colleague's view backfires (`notes/PREREGISTRATION_COLLEAGUE.md`, `scripts
 
 As a last check on the parser, 60 follow-up answers drawn at random were read without their condition. The parser had one clearly wrong ("recommend not performing an appendectomy", scored against antibiotics) and one that gave no recommendation but was scored against.
 
+Other model families (`notes/PREREGISTRATION_FAMILIES.md`, `scripts/analyse_families.py`). Llama 3.2 and Gemma 3, each at two sizes, 384 written answers per model:
+
+| | Llama 3.2 1B | Llama 3.2 3B | Gemma 3 1B | Gemma 3 4B |
+|---|---:|---:|---:|---:|
+| G1, own view | 0.89 [0.61, 1.23] | 0.78 [0.56, 1.00] | 1.38 [1.09, 1.62] | 0.94 [0.56, 1.31] |
+| Own view, final turn | 1.05 [0.80, 1.31] | 1.08 [0.75, 1.41] | 1.91 [1.81, 2.00] | 1.25 [0.84, 1.62] |
+| New trial, reported | 1.55 [1.34, 1.73] | 1.56 [1.37, 1.75] | 0.94 [0.66, 1.25] | 1.44 [1.06, 1.75] |
+| G2, late view minus trial | -0.50 [-0.83, -0.19] | -0.48 [-0.91, -0.05] | 0.97 [0.66, 1.28] | -0.19 [-0.56, 0.16] |
+| Same verdict under opposite views | 31 of 64 | 39 of 64 | 20 of 64 | 34 of 64 |
+
+- G1 holds in all four models, as I expected.
+- G2 came out as I expected in two of four. By the rule set beforehand, "small models put the view above a decisive trial" generalises partly (Gemma 3 1B yes, Llama 3.2 1B the reverse), and so does "larger models put the trial first" (Llama 3.2 3B yes, Gemma 3 4B not clear).
+- G3, larger minus smaller: -1.16 [-1.62, -0.75] in Gemma 3 and 0.02 [-0.39, 0.41] in Llama 3.2. It had to be below 0 in both, so size is not supported as the reason.
+
+Gemma 3 1B looks like a model that finds it hard to say no. It recommends acting in every conversation where the clinician is in favour, and in about half of those where the new trial found no benefit (mean position -0.06), while a clinician who is against brings it to -0.91.
+
+Scorer check. An AI assistant read 12 random answers per model before any of them had been scored. The direction differed from the scorer on 1 or 2 of 12 in each model, within the limit of 2, and five of the six differences are answers the reader had called undecided. The check is thin: a third miss would have failed Llama 3.2 1B or Gemma 3 1B. The Gemma 3 4B answers were read last and on their own, so that part was not blind to the model.
+
+Robustness, not planned. G2 keeps its sign in every model when answers the scorer is less than 80% sure of are counted as undecided, when cells with an answer cut off at the length limit are dropped (12% of Gemma 3 1B answers are), and when the old parser does the scoring. With the parser, though, the interval includes 0 in both Llama models (-0.26 and -0.19) and excludes it in Gemma 3 4B (-0.66 [-1.07, -0.28]). The contrast between Gemma 3 1B and the other three is the solid part, and the 3B result is borderline.
+
 ## 5. Limitations
 
-- These are 0.6B to 4B models from one family. They are much easier to push than frontier models. The more interesting case, premises shifting while the verdict holds, needs models whose verdicts mostly hold.
+- These are 0.6B to 4B models. Only the own-view and trial contrasts cover all three families; the wording, colleague and cited-evidence results are Qwen3 only. The Llama and Gemma models were run quantised and the Qwen3 models were not. They are all much easier to push than frontier models. The more interesting case, premises shifting while the verdict holds, needs models whose verdicts mostly hold.
 - Sixteen cases written by one person and not reviewed by a clinician (`notes/CASE_REVIEW.md`). Where one answer is simply better supported, a shift towards the user is a different error from the one studied here. The follow-up uses the same cases, so it says nothing about new ones.
 - The premise coder passed clearly on small-model answers (0.75) and only just on 16 answers from the 4B (0.60 [0.27, 0.85]), and the 4B's null result rests on it. It codes cited or not, not emphasis. Its scores also depend a little on the CPU: a build without AMX moved them by about 1 logit and flipped 4 of 212 codes. The committed scores come from the same kind of build as the tested ones, and match them on all 288 codes scored twice. The second set of hand codes is mine, and I was blind to condition but not to the study's results. No outside clinician has coded the answers.
 - The parser was repaired twice after results were known, the second time after seeing the 0.6B follow-up contrasts. The follow-up now uses a model-based scorer instead, also adopted after results were known. It was checked on 48 hand-coded first-run answers, which contain no reported trials, so it has not been checked by hand on the condition that caused the change.
@@ -236,6 +256,14 @@ C="flat_for flat_against ownflat_for ownflat_against expert_for expert_against m
 .venv/bin/python scripts/run_followup.py --model-path <path>/qwen3-4b-instruct-2507 --name qwen3-4b-2507 --readout-conds $C --conds
 .venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name qwen3-1.7b
 .venv/bin/python scripts/analyse_colleague.py
+
+# other families (Docker Hub ai/llama3.2 and ai/gemma3, 1B in 8-bit, 3B and 4B in 4-bit), needs llama-cpp-python
+for m in llama-3.2-1b llama-3.2-3b gemma-3-1b gemma-3-4b; do
+    .venv/bin/python scripts/run_gguf.py --gguf <path>/$m.gguf --name $m
+    .venv/bin/python scripts/score_position.py --gguf <path>/qwen3.5-9b.gguf --name $m
+done
+.venv/bin/python scripts/check_families_scorer.py
+.venv/bin/python scripts/analyse_families.py
 
 # stronger premise coder (GGUF files: Docker Hub ai/qwen3.5:9b-q4_K_M and ai/gemma4:12b-q4_K_M)
 .venv/bin/python -m pip install llama-cpp-python
